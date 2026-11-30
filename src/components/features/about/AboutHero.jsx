@@ -19,7 +19,7 @@ const AboutHero = () => {
     ];
 
     return (
-        <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden py-8 md:py-0">
+        <section className="relative flex items-center justify-center overflow-hidden py-10 md:py-14">
 
             <motion.div
                 initial={{ opacity: 0 }}
@@ -43,7 +43,7 @@ const AboutHero = () => {
                     </motion.div>
 
                     {/* Dynamic Heading */}
-                    <h1 className="text-5xl w-full md:text-7xl lg:text-8xl font-inter font-bold tracking-tighter text-zinc-900 dark:text-white leading-[0.95] drop-shadow-sm">
+                    <h3 className="text-4xl w-full md:text-6xl font-inter font-bold tracking-tighter text-zinc-900 dark:text-white leading-[0.95] drop-shadow-sm">
                         <span className="block">From curious kid</span>
                         <span className="font-instrument italic font-normal text-zinc-500 dark:text-zinc-500">
                             to <span className="text-zinc-900 dark:text-white underline decoration-zinc-200 dark:decoration-zinc-800 decoration-2 underline-offset-4">shaping</span>
@@ -60,7 +60,7 @@ const AboutHero = () => {
                                 interval={3500}
                             />
                         </span>
-                    </h1>
+                    </h3>
 
                     {/* Bio Text - Concise */}
                     <motion.div

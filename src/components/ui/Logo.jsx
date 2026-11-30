@@ -8,7 +8,7 @@ const Logo = ({ className = 'w-14 h-14' }) => {
             src="/logo.png"
             alt="Shivam Singh Mer Logo"
             width={56}
-            height={56}
+            height={55}
             priority
         />
     );

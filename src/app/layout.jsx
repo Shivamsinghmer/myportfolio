@@ -1,8 +1,12 @@
 import Script from 'next/script';
 import './globals.css';
+import './portfolio-frame.css';
+import '../components/akoder/akoder.css';
 import { Providers } from './providers';
 import ClientLayout from '../components/layout/ClientLayout';
-import { inter, instrumentSerif, playfairDisplay } from './fonts';
+import PixelCurtain from '../components/layout/PixelCurtain';
+import { CurtainReady } from '../components/layout/CurtainReady';
+import { inter, instrumentSerif } from './fonts';
 
 export const metadata = {
     metadataBase: new URL('https://shivammer.me'), // Replace with actual domain
@@ -58,7 +62,7 @@ export default function RootLayout({ children }) {
         <html
             lang="en"
             suppressHydrationWarning
-            className={`${inter.variable} ${instrumentSerif.variable} ${playfairDisplay.variable}`}
+            className={`${inter.variable} ${instrumentSerif.variable}`}
         >
             <head>
                 {/* DNS Prefetch for external resources */}
@@ -97,10 +101,13 @@ export default function RootLayout({ children }) {
                 </Script>
             </head>
             <body className="antialiased">
+                <PixelCurtain />
                 <Providers>
-                    <ClientLayout>
-                        {children}
-                    </ClientLayout>
+                    <CurtainReady>
+                        <ClientLayout>
+                            {children}
+                        </ClientLayout>
+                    </CurtainReady>
                 </Providers>
             </body>
         </html>

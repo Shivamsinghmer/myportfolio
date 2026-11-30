@@ -1,0 +1,99 @@
+.row {
+  position: relative;
+  min-width: 0;
+  border-radius: 14px;
+  transition: background-color 160ms ease-out;
+}
+
+.row::before {
+  position: absolute;
+  top: 25px;
+  left: -17px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  opacity: 0.45;
+  content: "";
+  pointer-events: none;
+  transition: opacity 160ms ease-out, background-color 160ms ease-out;
+}
+
+.row[data-open="true"] {
+  background: var(--muted);
+}
+
+.row[data-open="true"]::before {
+  opacity: 1;
+  background: var(--foreground);
+}
+
+.trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: inherit;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+
+.chevron {
+  color: var(--muted-foreground);
+  transition: transform 240ms cubic-bezier(.45, 0, .1, 1);
+}
+
+.row[data-open="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 300ms cubic-bezier(.45, 0, .1, 1),
+    opacity 170ms ease-out,
+    visibility 0s linear 300ms;
+}
+
+.row[data-open="true"] .panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 45ms, 0s;
+}
+
+.panelClip {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .row:hover { background: var(--muted); }
+}
+
+@media (min-width: 640px) {
+  .row::before { left: -29px; }
+  .trigger { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row::before,
+  .chevron,
+  .panel { transition: none; }
+}

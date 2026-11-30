@@ -1,41 +1,49 @@
-"use client"
+'use client';
+
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
-const SmoothScroll = () => {
+let scroller;
+
+export function scrollToSection(element = null) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (scroller) {
+        scroller.scrollTo(element ?? 0, { immediate: reduceMotion });
+    } else if (element) {
+        element.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+    } else {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+    }
+}
+
+export default function SmoothScroll() {
     useEffect(() => {
-        // Disable smooth scroll on mobile for better performance
-        const isMobile = window.innerWidth < 768;
+        const useLenis = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
 
-        if (isMobile) {
-            return; // Exit early on mobile devices
-        }
+        const updateScroller = () => {
+            if (useLenis.matches && !scroller) {
+                scroller = new Lenis({
+                    autoRaf: true,
+                    duration: 0.85,
+                    easing: (progress) => 1 - Math.pow(1 - progress, 3),
+                    touchMultiplier: 2,
+                });
+            } else if (!useLenis.matches && scroller) {
+                scroller.destroy();
+                scroller = undefined;
+            }
+        };
 
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            direction: 'vertical',
-            gestureDirection: 'vertical',
-            smooth: true,
-            mouseMultiplier: 1,
-            smoothTouch: false,
-            touchMultiplier: 2,
-        });
-
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-
-        requestAnimationFrame(raf);
-
+        updateScroller();
+        useLenis.addEventListener('change', updateScroller);
         return () => {
-            lenis.destroy();
+            useLenis.removeEventListener('change', updateScroller);
+            scroller?.destroy();
+            scroller = undefined;
         };
     }, []);
 
     return null;
-};
-
-export default SmoothScroll;
+}

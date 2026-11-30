@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { RimButton, RimLink } from '../components/ui/rim-button';
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft } from 'lucide-react';
 
@@ -33,20 +33,14 @@ export default function NotFound() {
                     transition={{ delay: 0.2, duration: 0.5 }}
                     className="flex flex-wrap items-center justify-center gap-4"
                 >
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-full font-medium hover:scale-105 active:scale-95 transition-all shadow-lg"
-                    >
-                        <Home size={18} />
+                    <RimLink href="/">
+                        <Home aria-hidden="true" />
                         Back to Home
-                    </Link>
-                    <button
-                        onClick={() => window.history.back()}
-                        className="inline-flex items-center gap-2 px-6 py-3 border border-black/5 dark:border-white/5 bg-white/5 backdrop-blur-md rounded-full font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all"
-                    >
-                        <ArrowLeft size={18} />
+                    </RimLink>
+                    <RimButton white onClick={() => window.history.back()}>
+                        <ArrowLeft aria-hidden="true" />
                         Go Back
-                    </button>
+                    </RimButton>
                 </motion.div>
             </div>
         </main>

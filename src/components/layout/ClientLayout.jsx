@@ -1,15 +1,19 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
 import Navbar from './Navbar/Navbar';
 import SmoothScroll from '../ui/SmoothScroll';
 import Contact from '../features/contact/Contact';
 import Footer from './Footer/Footer';
-import QuoteSection from './Footer/QuoteSection';
+import { FrameGutters } from '../akoder/components/shared/frame-gutters';
+import { useCurtainReady } from './CurtainReady';
+import entranceStyles from './portfolio-entrance.module.css';
 
 const ClientLayout = ({ children }) => {
+    const home = usePathname() === '/';
+    const entranceReady = useCurtainReady();
     const itemVariants = {
         hidden: { opacity: 0, y: 30 },
         visible: {
@@ -28,36 +32,20 @@ const ClientLayout = ({ children }) => {
     };
 
     return (
-        <>
+        <div className={`site-frame ${entranceStyles.frame}`} data-site-entrance={entranceReady ? 'ready' : 'waiting'}>
+            <noscript>
+                <style>{'.site-frame[data-site-entrance], [data-timeline-row] { opacity: 1 !important; transform: none !important; }'}</style>
+            </noscript>
+            <FrameGutters />
             <SmoothScroll />
-            <div className="noise-bg-fixed" />
-
-            {/* Global Fixed Background Image - Optimized */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-                <Image
-                    src="/about-bg.jpg"
-                    alt=""
-                    fill
-                    priority
-                    quality={75}
-                    sizes="100vw"
-                    className="object-cover opacity-100"
-                    placeholder="blur"
-                    blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAB//2Q=="
-                />
-                {/* Lighter overlay for visibility - no backdrop-filter so it doesn't repaint on scroll */}
-                <div className="absolute inset-0 bg-white/50 dark:bg-zinc-950/70" />
-                <div className="absolute inset-0 bg-linear-to-b from-transparent to-white dark:to-zinc-950 opacity-80" />
-            </div>
-
-            <div className="relative z-50">
+            <div className={`site-navigation-dock ${entranceStyles.dock}`}>
                 <Navbar />
             </div>
-            <div className="min-h-screen text-gray-600 dark:text-gray-400 font-inter selection:bg-gray-900 selection:text-white pb-8">
-                <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 relative z-10 w-full">
+            <div className={`font-inter selection:bg-gray-900 selection:text-white ${home ? 'text-foreground' : 'text-gray-600 dark:text-gray-400'}`}>
+                <div className={`relative z-10 w-full ${home ? '' : 'px-4 pt-8 sm:px-6'}`}>
                     <motion.div
                         initial="hidden"
-                        whileInView="visible"
+                        whileInView={entranceReady ? 'visible' : undefined}
                         viewport={{ once: true }}
                         variants={{
                             visible: { transition: { staggerChildren: 0.1 } }
@@ -65,36 +53,28 @@ const ClientLayout = ({ children }) => {
                     >
                         {children}
                     </motion.div>
-                </main>
+                </div>
             </div>
 
             <motion.div
                 initial="hidden"
-                animate="visible"
+                animate={entranceReady ? 'visible' : 'hidden'}
                 variants={containerVariants}
-                className="space-y-20 max-w-3xl mx-auto mt-25"
             >
 
                 <motion.div
+                    className="frame-panel"
                     initial="hidden"
-                    whileInView="visible"
+                    whileInView={entranceReady ? 'visible' : undefined}
                     viewport={{ once: true, margin: "-100px" }}
                     variants={itemVariants}
                 >
                     <Contact />
                 </motion.div>
 
-                <motion.div
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-100px" }}
-                    variants={itemVariants}
-                >
-                    <QuoteSection />
-                    <Footer />
-                </motion.div>
+                <Footer />
             </motion.div>
-        </>
+        </div>
     );
 };
 

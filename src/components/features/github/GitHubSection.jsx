@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useCurtainReady } from '../../layout/CurtainReady';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { Github, ArrowUpRight, Loader2 } from 'lucide-react';
@@ -35,6 +36,7 @@ const PortalTooltip = ({ activity, position }) => {
 };
 
 const GitHubSection = () => {
+    const entranceReady = useCurtainReady();
     const username = 'ShivamSinghMer';
 
     const [contributionData, setContributionData] = useState([]);
@@ -134,18 +136,18 @@ const GitHubSection = () => {
             <motion.div
                 ref={containerRef}
                 initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                whileInView={entranceReady ? { opacity: 1, y: 0 } : undefined}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full max-w-225 mx-auto font-sans relative py-8"
+                className="w-full max-w-225 mx-auto font-sans relative"
             >
                 {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    whileInView={entranceReady ? { opacity: 1, y: 0 } : undefined}
                     viewport={{ once: true }}
                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex justify-between items-end mb-12 border-b border-black/5 dark:border-white/5 pb-8"
+                    className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-black/5 pb-6 sm:mb-12 sm:pb-8 dark:border-white/5"
                 >
                     <div className="space-y-1">
                         <span className="text-[9px] font-mono tracking-[0.3em] uppercase text-gray-400 block">
@@ -163,7 +165,7 @@ const GitHubSection = () => {
                         href={`https://github.com/${username}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-1 text-sm font-semibold transition-all duration-300 group/link pb-1"
+                        className="group/link flex shrink-0 items-center gap-1 pb-1 text-sm font-semibold transition-colors duration-300"
                         style={{ color: theme.textMain }}
                     >
                         <span className="relative after:absolute after:bg-current after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-right after:scale-x-0 hover:after:origin-bottom-left hover:after:scale-x-100 after:transition-transform after:ease-in-out after:duration-300">
@@ -174,7 +176,7 @@ const GitHubSection = () => {
                 </motion.div>
 
                 {/* Content Card */}
-                <div className="relative p-6 md:p-10 rounded-[2.5rem] border border-black/4 dark:border-white/4 bg-white/70 dark:bg-black/40 backdrop-blur-md shadow-[0_32px_64px_-16px_rgba(0,0,0,0.06)] overflow-hidden group">
+                <div className="group relative overflow-hidden rounded-3xl border border-black/4 bg-white/70 p-4 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.06)] backdrop-blur-md sm:rounded-[2.5rem] sm:p-6 md:p-10 dark:border-white/4 dark:bg-black/40">
                     {/* Background Glow */}
                     <div className="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/5 dark:bg-emerald-500/5 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000 -z-10"></div>
 

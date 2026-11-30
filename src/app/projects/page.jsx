@@ -3,11 +3,14 @@
 import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { RimLink } from '../../components/ui/rim-button';
+import { useCurtainReady } from '../../components/layout/CurtainReady';
 import ProjectCard from '../../components/features/projects/ProjectCard';
 import { projects } from '../../data/portfolioData';
 
 export default function AllProjects() {
+    const entranceReady = useCurtainReady();
     const containerVariants = {
         hidden: { opacity: 0 },
         visible: {
@@ -28,7 +31,7 @@ export default function AllProjects() {
     };
 
     return (
-        <main className="min-h-screen pt-5">
+        <main className="pt-5">
             <div className="max-w-4xl mx-auto px-6">
 
                 {/* Header Section */}
@@ -46,12 +49,9 @@ export default function AllProjects() {
 
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            animate={entranceReady ? { opacity: 1, y: 0 } : undefined}
                             transition={{ duration: 0.7 }}
                         >
-                            <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 dark:text-zinc-500 block mb-2">
-                                Portfolio Archive
-                            </span>
                             <h1 className="text-5xl md:text-7xl font-instrument italic font-normal text-zinc-900 dark:text-white tracking-tight leading-[1.1]">
                                 All <span className="font-inter not-italic font-bold text-zinc-500 dark:text-zinc-400">Projects</span>
                             </h1>
@@ -59,11 +59,11 @@ export default function AllProjects() {
 
                         <motion.p
                             initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            animate={entranceReady ? { opacity: 1, y: 0 } : undefined}
                             transition={{ delay: 0.1, duration: 0.7 }}
                             className="text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed font-light"
                         >
-                            A curated collection of shipping web applications, experiments, and digital craftsmanship.
+                            Web apps I’ve shipped, ideas I’ve tested, and the side projects I keep coming back to.
                         </motion.p>
                     </div>
                 </div>
@@ -72,7 +72,7 @@ export default function AllProjects() {
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
-                    animate="visible"
+                    animate={entranceReady ? 'visible' : 'hidden'}
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-8 gap-y-16 md:gap-y-24"
                 >
                     {projects.map((project, index) => (
@@ -85,19 +85,18 @@ export default function AllProjects() {
                 {/* See More Projects Button */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    animate={entranceReady ? { opacity: 1, y: 0 } : undefined}
                     transition={{ delay: 0.5, duration: 0.6 }}
-                    className="flex justify-center mt-16 pb-16"
+                    className="mt-16 flex justify-center pb-(--section-block-padding)"
                 >
-                    <Link
+                    <RimLink
                         href="https://github.com/Shivamsinghmer?tab=repositories"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-3 px-8 py-4 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-full font-medium text-sm tracking-wide hover:bg-zinc-700 dark:hover:bg-zinc-100 transition-all duration-300 hover:scale-105"
+                        withArrow
                     >
-                        See More Projects
-                        <ExternalLink size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                        More on GitHub
+                    </RimLink>
                 </motion.div>
 
             </div>

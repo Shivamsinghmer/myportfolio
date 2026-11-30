@@ -1,27 +1,40 @@
-"use client";
-import React from "react";
+'use client';
 
-const Footer = () => {
-    const currentYear = new Date().getFullYear();
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Volume2, VolumeX } from 'lucide-react';
+import { FooterScene } from '../../akoder/components/landing/footer-scene';
+import { PixelDissolve } from '../../akoder/components/ui/pixel-dissolve';
+import { playPortfolioSound, setSoundEnabled, soundEnabled, subscribeSoundEnabled } from '../../../lib/portfolio-sound';
 
+export default function Footer() {
+    const [sound, setSound] = useState(false);
+    useEffect(() => {
+        setSound(soundEnabled());
+        return subscribeSoundEnabled(setSound);
+    }, []);
+
+    function toggleSound() {
+        setSoundEnabled(!sound);
+        const enabled = soundEnabled();
+        setSound(enabled);
+        if (enabled) playPortfolioSound('theme');
+    }
 
     return (
-        <section className="w-full z-50  py-10 border-t border-zinc-200 dark:border-zinc-800 mt-16 px-4 md:px-0">
-
-
-            {/* Simple Bottom Line */}
-            <div className="flex z-50 flex-col md:flex-row justify-between items-center gap-4 text-xs text-zinc-600 dark:text-zinc-200 font-mono">
-                <div className="z-50">
-                    &copy; {currentYear} Shivam Singh Mer.
-                </div>
-                <div className="z-50">
-                    Built with Next.js, Tailwind & Motion.
-                </div>
+        <div id="footer">
+            <FooterScene>
+                <Link href="/#contact" className="akoder-footer-control">Say hello <span aria-hidden="true">↗</span></Link>
+            </FooterScene>
+            <div className="akoder-footer-tools">
+                <button type="button" className="inline-flex items-center gap-1.5" aria-label="Sound effects" aria-pressed={sound} onClick={toggleSound}>
+                    {sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                    Sound {sound ? 'on' : 'off'}
+                </button>
             </div>
-        </section>
+            <div className="pointer-events-none fixed bottom-0 inset-x-0 z-20 mx-auto max-w-[var(--frame-max-w)]">
+                <PixelDissolve />
+            </div>
+        </div>
     );
-};
-
-
-export default Footer;
-
+}

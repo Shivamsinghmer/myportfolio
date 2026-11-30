@@ -12,6 +12,7 @@ import FileDescriptionIcon from '../../icons/FileDescriptionIcon';
 
 
 import SectionHeading from '../../ui/SectionHeading';
+import { RimButton } from '../../ui/rim-button';
 import { ShimmeringText } from '../../ui/ShimmeringText';
 
 // --- ASSETS ---
@@ -36,8 +37,7 @@ const socialLinks = [
         icon: GithubIcon,
         href: 'https://github.com/Shivamsinghmer',
         type: 'image',
-        preview: gitImg,
-        color: 'group-hover:text-black group-hover:dark:text-white group-hover:border-black/20 group-hover:dark:border-white/20 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10'
+        preview: gitImg
     },
     {
         id: 'twitter',
@@ -45,8 +45,7 @@ const socialLinks = [
         icon: TwitterXIcon,
         href: 'https://twitter.com/Shivamsinghmer',
         type: 'image',
-        preview: twitterImg,
-        color: 'group-hover:text-blue-400 group-hover:border-blue-400/20 bg-blue-500/5 hover:bg-blue-500/10'
+        preview: twitterImg
     },
     {
         id: 'linkedin',
@@ -54,8 +53,7 @@ const socialLinks = [
         icon: LinkedinIcon,
         href: 'https://linkedin.com/in/shivam-singh-mer02112006',
         type: 'image',
-        preview: linkedinImg,
-        color: 'group-hover:text-blue-500 group-hover:border-blue-500/20 bg-blue-600/5 hover:bg-blue-600/10'
+        preview: linkedinImg
     },
     {
         id: 'Instagram',
@@ -63,8 +61,7 @@ const socialLinks = [
         icon: InstagramIcon,
         href: 'https://instagram.com/Bratt._rex',
         type: 'image',
-        preview: instagramImg,
-        color: 'group-hover:text-pink-500 group-hover:border-pink-500/20 bg-pink-600/5 hover:bg-pink-600/10'
+        preview: instagramImg
     },
     {
         id: 'mail',
@@ -72,8 +69,7 @@ const socialLinks = [
         icon: GmailIcon,
         href: 'mailto:mershivam02@gmail.com',
         type: 'copy',
-        content: 'mershivam02@gmail.com',
-        color: 'group-hover:text-emerald-400 group-hover:border-emerald-400/20 bg-emerald-500/5 hover:bg-emerald-500/10'
+        content: 'mershivam02@gmail.com'
     }
 ];
 
@@ -84,8 +80,7 @@ const meetingLinks = [
         icon: Calendar,
         href: 'https://cal.com/brx-labz/30min',
         type: 'image',
-        preview: calendarImg,
-        color: 'group-hover:text-blue-600 group-hover:border-blue-600/20 bg-blue-600/5 hover:bg-blue-600/10'
+        preview: calendarImg
     }
 ];
 
@@ -96,8 +91,7 @@ const resumeLinks = [
         icon: FileDescriptionIcon,
         href: '/resume.pdf',
         type: 'image',
-        preview: PLACEHOLDER_RESUME,
-        color: 'group-hover:text-orange-400 group-hover:border-orange-400/20 bg-orange-500/5 hover:bg-orange-500/10'
+        preview: PLACEHOLDER_RESUME
     }
 ];
 
@@ -108,8 +102,7 @@ const texting = [
         icon: MessageCircleMore,
         href: 'https://wa.me/9451201779',
         type: 'image',
-        preview: whatsappImg,
-        color: 'group-hover:text-green-600 group-hover:border-green-600/20 bg-green-600/5 hover:bg-green-600/10'
+        preview: whatsappImg
     }
 ]
 
@@ -201,28 +194,18 @@ const SocialPill = ({ link }) => {
                 )}
             </AnimatePresence>
 
-            {/* --- PILL BUTTON --- */}
-            <motion.a
+            <RimButton
+                as="a"
+                white={link.id !== 'meeting'}
+                withArrow={link.id === 'meeting'}
                 href={link.href}
                 target={link.type === 'copy' ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 onClick={handleAction}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.96 }}
-                className={`group relative flex items-center gap-2.5 px-5 py-3 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-full transition-all duration-300 cursor-pointer overflow-hidden ${link.color}`}
             >
-                <div className="relative z-10">
-                    <link.icon
-                        ref={iconRef}
-                        size={18}
-                        strokeWidth={2}
-                        className="text-zinc-500 dark:text-zinc-400 transition-colors duration-300 group-hover:text-current"
-                    />
-                </div>
-                <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300 group-hover:text-black dark:group-hover:text-white transition-colors z-10">
-                    {link.label}
-                </span>
-            </motion.a>
+                <link.icon ref={iconRef} size={18} strokeWidth={2} aria-hidden="true" />
+                {link.label}
+            </RimButton>
         </div>
     );
 };
@@ -231,6 +214,8 @@ const SocialPill = ({ link }) => {
 const Contact = () => {
     return (
         <motion.section
+            id="contact"
+            className="scroll-mt-24"
             variants={{
                 hidden: { opacity: 0, y: 40, filter: 'blur(10px)' },
                 visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.5, ease: "easeOut" } }
@@ -242,8 +227,8 @@ const Contact = () => {
                 <div className="flex flex-col items-start gap-12 mt-8">
                     <div className="space-y-4 max-w-2xl">
                         <h2 className="text-4xl md:text-5xl font-instrument italic font-normal text-gray-900 dark:text-white tracking-tight leading-tight transition-colors">
-                            Let's build something <br />
-                            <span className="text-gray-400 dark:text-zinc-500 font-inter not-italic font-light">extraordinary <ShimmeringText text="together." className="font-instrument italic font-normal text-gray-900 dark:text-white inline-block" /></span>
+                            Have a project in mind? <br />
+                            <ShimmeringText text="Let’s talk." className="font-instrument italic font-normal text-gray-900 dark:text-white inline-block" />
                         </h2>
                     </div>
 
@@ -264,7 +249,7 @@ const Contact = () => {
                             {/* 2. Meeting */}
                             <div className="space-y-4">
                                 <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 block ml-1">
-                                    Meeting
+                                    Book a call
                                 </span>
                                 <div className="flex flex-wrap items-center gap-3">
                                     {meetingLinks.map((link) => (

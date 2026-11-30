@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { playPortfolioSound } from '../lib/portfolio-sound';
 
 const ThemeContext = createContext();
 
@@ -27,6 +28,7 @@ export const ThemeProvider = ({ children }) => {
     }, [theme]);
 
     const toggleTheme = async (e) => {
+        playPortfolioSound('theme');
         // Fallback if browser doesn't support View Transitions
         if (
             !document.startViewTransition ||

@@ -1,69 +1,44 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCurtainReady } from '../../layout/CurtainReady';
 import Image from 'next/image';
-// import { Link } from 'react-router-dom';
-import { Github, Globe, ArrowUpRight } from 'lucide-react';
+import { Github, ArrowUpRight } from 'lucide-react';
 import { techStack } from '../../../data/portfolioData';
+import { RimButton } from '../../ui/rim-button';
+import ProjectWindow from './ProjectWindow';
 
-const ProjectCard = ({ project, index }) => {
+const hoverBackgrounds = ['blue-ripples', 'orange-weave', 'color-clouds', 'red-fabric'];
+
+const ProjectCard = ({ project, index = 0 }) => {
+    const entranceReady = useCurtainReady();
+    const background = hoverBackgrounds[index % hoverBackgrounds.length];
     const stackItems = project.stack.map(techName => {
-        return techStack.find(t => t.name === techName) || { name: techName, icon: null };
+        return techStack.find(t => t.name.toLowerCase() === techName.toLowerCase()) || { name: techName, icon: null };
     });
 
     return (
         <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            whileInView={entranceReady ? { opacity: 1, scale: 1 } : undefined}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative flex flex-col"
+            className="project-card group relative flex flex-col"
         >
-            {/* Image/Gradient Area with Floating Browser Feel */}
-            <div className="relative w-full aspect-[16/10] rounded-[2rem] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-black/[0.05] dark:border-white/[0.05] transition-all duration-700 ease-[0.22,1,0.36,1]">
-
-                {/* Dynamic Glow Effect on Hover */}
-                <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-1000 blur-3xl pointer-events-none"
-                    style={{ background: `radial-gradient(circle at 50% 50%, ${project.bgColor || '#71717a'}, transparent 70%)` }}
-                />
-
-                {/* Main Image Container */}
-                <div className="absolute inset-4 md:inset-6 bottom-0 rounded-t-2xl overflow-hidden bg-white dark:bg-zinc-800 shadow-2xl transition-transform duration-700 ease-[0.22,1,0.36,1] group-hover:translate-y-2 group-hover:scale-[1.02]">
-                    {/* Browser Bar */}
-                    <div className="h-8 w-full bg-zinc-50/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-black/[0.03] dark:border-white/[0.03] flex items-center px-4 gap-1.5 shrink-0">
-                        <div className="w-2 h-2 rounded-full bg-red-400/20 dark:bg-red-400/10" />
-                        <div className="w-2 h-2 rounded-full bg-amber-400/20 dark:bg-amber-400/10" />
-                        <div className="w-2 h-2 rounded-full bg-emerald-400/20 dark:bg-emerald-400/10" />
-                    </div>
-
-                    {/* Project Preview */}
-                    <div className="relative w-full h-full">
-                        {project.img ? (
-                            <Image
-                                src={project.img}
-                                alt={project.title}
-                                fill
-                                quality={75}
-                                sizes="(max-width: 768px) 90vw, 45vw"
-                                className="object-contain transition-all duration-1000 group-hover:scale-[1.02]"
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-zinc-50 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900">
-                                <span className="text-4xl font-instrument italic opacity-10">{project.title.charAt(0)}</span>
-                            </div>
-                        )}
-                        {/* Overlay Gradient */}
-                        <div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                    </div>
-                </div>
+            <div
+                className="project-card-preview"
+                style={{
+                    '--preview-background': `url("/project-hover/${background}.webp")`,
+                    '--preview-background-scale': background === 'color-clouds' ? 1.26 : 1,
+                }}
+            >
+                <ProjectWindow project={project} />
             </div>
 
             {/* Content Area - Premium Minimalist */}
             <div className="pt-8 px-2 space-y-4">
-                <div className="flex items-start justify-between">
-                    <div className="space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-1">
                         <h3 className="text-2xl md:text-3xl font-instrument italic text-zinc-900 dark:text-zinc-100 tracking-tight leading-none">
                             {project.title}
                         </h3>
@@ -72,37 +47,42 @@ const ProjectCard = ({ project, index }) => {
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         {project.github && (
-                            <a
+                            <RimButton
+                                as="a"
+                                white
                                 href={project.github}
                                 target="_blank"
-                                className="p-2.5 rounded-full border border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                                rel="noopener noreferrer"
+                                className="dh-rim-button--icon"
                                 aria-label="GitHub"
                             >
                                 <Github size={16} strokeWidth={1.5} />
-                            </a>
+                            </RimButton>
                         )}
                         {project.live && (
-                            <a
+                            <RimButton
+                                as="a"
                                 href={project.live}
                                 target="_blank"
-                                className="p-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:scale-105 active:scale-95 transition-all shadow-lg"
+                                rel="noopener noreferrer"
+                                className="dh-rim-button--icon"
                                 aria-label="Live Demo"
                             >
                                 <ArrowUpRight size={16} strokeWidth={2.5} />
-                            </a>
+                            </RimButton>
                         )}
                     </div>
                 </div>
 
-                <p className="text-sm font-inter font-light text-zinc-500 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                <p className="font-inter text-sm font-light leading-relaxed text-zinc-500 sm:line-clamp-2 dark:text-zinc-400">
                     {project.description}
                 </p>
 
                 {/* Expanding Tech Stack - Overlapping Design */}
                 <div className="flex items-center mt-3 pl-2">
-                    <div className="flex -space-x-2 hover:space-x-1 transition-all duration-300">
+                    <div className="flex flex-wrap gap-y-1 -space-x-2 transition-all duration-300 sm:hover:space-x-1">
                         {stackItems.map((tech, i) => (
                             <TechCircle key={i} tech={tech} index={i} total={stackItems.length} />
                         ))}

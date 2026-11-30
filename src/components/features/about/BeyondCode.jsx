@@ -131,7 +131,6 @@ const BeyondCode = () => {
               </div>
 
               {/* Floating Accent */}
-              <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-linear-to-br from-purple-500/5 to-cyan-500/5 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000 -z-10"></div>
             </motion.div>
           </div>
         </div>

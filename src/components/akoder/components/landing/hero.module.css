@@ -1,0 +1,163 @@
+.roleLine,
+.primaryRole,
+.secondaryRole {
+  display: flex;
+  align-items: baseline;
+  gap: 0.42em;
+}
+
+.roleLine {
+  flex-wrap: wrap;
+  row-gap: 0.35em;
+  color: var(--foreground);
+  font-size: clamp(1.05rem, 2.1vw, 1.35rem);
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+.primaryRole,
+.secondaryRole {
+  white-space: nowrap;
+}
+
+.roleJoiner {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.roleFrame {
+  --frame-accent: #3086ff;
+  position: relative;
+  padding: 0 0.37em;
+  border: 1px solid var(--frame-accent);
+  border-radius: 2px;
+}
+
+.roleFrame::after {
+  position: absolute;
+  inset: -2px;
+  background:
+    linear-gradient(var(--frame-accent), var(--frame-accent)) left top,
+    linear-gradient(var(--frame-accent), var(--frame-accent)) right top,
+    linear-gradient(var(--frame-accent), var(--frame-accent)) left bottom,
+    linear-gradient(var(--frame-accent), var(--frame-accent)) right bottom;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  content: "";
+  pointer-events: none;
+}
+
+.roleButton {
+  display: block;
+  border-radius: 2px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.roleButton:not(:disabled) { cursor: pointer; }
+
+.roleButton:focus-visible {
+  outline: 2px solid #3086ff;
+  outline-offset: 3px;
+}
+
+.roleTrack {
+  display: grid;
+  overflow: hidden;
+}
+
+.roleMeasure,
+.roleWord {
+  grid-area: 1 / 1;
+}
+
+.roleMeasure {
+  visibility: hidden;
+}
+
+.roleWord {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave {
+    animation:
+      wave-entrance 380ms var(--motion-ease-standard) 120ms backwards,
+      fade-in 200ms var(--motion-ease-standard) 120ms backwards;
+  }
+
+  .dot {
+    animation: dot-entrance 260ms var(--motion-ease-standard) 140ms backwards;
+  }
+
+  .location {
+    --entrance-delay: 160ms;
+  }
+
+  .headline {
+    --entrance-delay: 220ms;
+  }
+
+  .description {
+    --entrance-delay: 300ms;
+  }
+
+  .location,
+  .headline,
+  .description {
+    animation:
+      text-entrance 460ms var(--motion-ease-standard) var(--entrance-delay) backwards,
+      fade-in 240ms var(--motion-ease-standard) var(--entrance-delay) backwards;
+  }
+
+  :global(#hero[data-entrance-ready="false"]) :is(.wave, .dot, .location, .headline, .description) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes wave-entrance {
+  from {
+    transform: translateY(5px) scale(0.88) rotate(-10deg);
+  }
+
+  to {
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes dot-entrance {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes text-entrance {
+  from {
+    filter: blur(3px);
+    transform: translateY(10px);
+  }
+
+  to {
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

@@ -1,4 +1,4 @@
-import { Inter, Instrument_Serif, Playfair_Display } from 'next/font/google';
+import { Inter, Instrument_Serif } from 'next/font/google';
 
 // Optimize font loading with Next.js
 export const inter = Inter({
@@ -17,15 +17,5 @@ export const instrumentSerif = Instrument_Serif({
     variable: '--font-instrument',
     display: 'swap',
     preload: true,
-    adjustFontFallback: true,
-});
-
-export const playfairDisplay = Playfair_Display({
-    subsets: ['latin'],
-    weight: ['400', '500', '600', '700'],
-    style: ['normal', 'italic'],
-    variable: '--font-playfair',
-    display: 'swap',
-    preload: false, // Only preload critical fonts
     adjustFontFallback: true,
 });
