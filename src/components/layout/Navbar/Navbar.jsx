@@ -15,6 +15,7 @@ const sections = [
     { id: 'work', label: 'Work', sticker: 'nav-components' },
     { id: 'contact', label: 'Contact', sticker: 'nav-testimonials' },
 ];
+const dockSections = ['hero', ...sections.map(({ id }) => id)];
 
 function isPlainClick(event) {
     return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -23,24 +24,61 @@ function isPlainClick(event) {
 export default function Navbar() {
     const pathname = usePathname();
     const { toggleTheme } = useTheme();
-    const [hash, setHash] = useState('');
+    const [activeSection, setActiveSection] = useState('hero');
     const pendingSection = useRef(null);
 
     useEffect(() => {
-        const syncHash = () => setHash(window.location.hash);
-        syncHash();
-        let frame;
-        if (pathname === '/' && pendingSection.current) {
+        if (pathname !== '/') return;
+
+        let navigationFrame;
+        if (pendingSection.current) {
             const section = document.getElementById(pendingSection.current);
             pendingSection.current = null;
-            if (section) frame = window.requestAnimationFrame(() => scrollToSection(section));
+            if (section) navigationFrame = window.requestAnimationFrame(() => scrollToSection(section));
         }
-        window.addEventListener('hashchange', syncHash);
-        window.addEventListener('popstate', syncHash);
+
+        // Each dock item covers the page up to the next dock destination.
+        const targets = dockSections.map((id) => document.getElementById(id)).filter(Boolean);
+        let positions = [];
+        let needsMeasure = true;
+        let frame;
+
+        const track = () => {
+            frame = undefined;
+            const scrollTop = window.scrollY;
+            if (needsMeasure) {
+                positions = targets.map((target) => target.getBoundingClientRect().top + scrollTop);
+                needsMeasure = false;
+            }
+
+            // Allow for anchor scroll margins and the section's entrance translate.
+            const activationLine = scrollTop + Math.min(160, window.innerHeight / 2);
+            const currentIndex = positions.findLastIndex((top) => top <= activationLine);
+            setActiveSection(targets[currentIndex]?.id ?? 'hero');
+        };
+        const scheduleTrack = () => {
+            if (frame === undefined) frame = window.requestAnimationFrame(track);
+        };
+        const scheduleMeasure = () => {
+            needsMeasure = true;
+            scheduleTrack();
+        };
+
+        const observer = new ResizeObserver(scheduleMeasure);
+        observer.observe(document.querySelector('.site-frame') ?? document.body);
+        for (const target of targets) observer.observe(target);
+        window.addEventListener('scroll', scheduleTrack, { passive: true });
+        window.addEventListener('resize', scheduleMeasure);
+        window.addEventListener('pageshow', scheduleMeasure);
+        scheduleTrack();
+
         return () => {
-            window.removeEventListener('hashchange', syncHash);
-            window.removeEventListener('popstate', syncHash);
-            window.cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener('scroll', scheduleTrack);
+            window.removeEventListener('resize', scheduleMeasure);
+            window.removeEventListener('pageshow', scheduleMeasure);
+            if (frame !== undefined) window.cancelAnimationFrame(frame);
+            if (navigationFrame !== undefined) window.cancelAnimationFrame(navigationFrame);
         };
     }, [pathname]);
 
@@ -57,7 +95,6 @@ export default function Navbar() {
         event.preventDefault();
         const nextHash = `#${id}`;
         if (window.location.hash !== nextHash) window.history.pushState(null, '', nextHash);
-        setHash(nextHash);
         scrollToSection(section);
     };
 
@@ -66,7 +103,6 @@ export default function Navbar() {
         event.preventDefault();
         if (window.location.hash) window.history.pushState(null, '', '/');
         scrollToSection();
-        setHash('');
     }
 
     const items = [
@@ -75,7 +111,7 @@ export default function Navbar() {
             label: 'Home',
             href: '/',
             icon: <Logo className="size-5/6 object-contain" />,
-            isActive: pathname === '/' && (!hash || hash === '#hero'),
+            isActive: pathname === '/' && activeSection === 'hero',
             onClick: goHome,
         },
         ...sections.map(({ id, label, sticker }) => ({
@@ -84,10 +120,10 @@ export default function Navbar() {
             href: `/#${id}`,
             scroll: false,
             icon: <PortfolioSticker name={sticker} size={24} className="size-full object-contain" />,
-            isActive: (pathname === '/' && hash === `#${id}`) || (id === 'work' && pathname === '/projects'),
+            isActive: (pathname === '/' && activeSection === id) || (id === 'work' && pathname === '/projects'),
             onClick: goToSection(id),
         })),
-        { id: 'github', label: 'GitHub', href: socialLinks.github, icon: <Github className="size-full" /> },
+        { id: 'github', label: 'GitHub', href: socialLinks.github, newTab: true, icon: <Github className="size-full" /> },
         {
             id: 'theme',
             label: 'Toggle theme',

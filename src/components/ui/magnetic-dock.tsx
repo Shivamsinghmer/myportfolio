@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, useReducedMotion, type MotionValue } from "framer-motion"
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, LayoutGroup, useReducedMotion, type MotionValue } from "framer-motion"
 import { cn } from "../../lib/utils"
 
 const MotionLink = motion.create(Link)
@@ -37,6 +37,8 @@ interface DockItemData {
     src?: string
     /** Destination for navigation items. */
     href?: string
+    /** Open the destination in a separate tab. */
+    newTab?: boolean
     /** Whether Next.js should scroll after following the link. */
     scroll?: boolean
     /** Click handler */
@@ -58,7 +60,11 @@ interface DockItemProps {
     iconSize: number
     maxScale: number
     magneticDistance: number
-    showLabels: boolean
+    hover: boolean
+    showLabel: boolean
+    onHoverChange: (id: string | null) => void
+    onFocusChange: (id: string | null) => void
+    resetInteraction: () => void
     position: DockPosition
     reducedMotion: boolean
 }
@@ -110,20 +116,21 @@ function DockItem({
     iconSize,
     maxScale,
     magneticDistance,
-    showLabels,
+    hover,
+    showLabel,
+    onHoverChange,
+    onFocusChange,
+    resetInteraction,
     position,
     reducedMotion,
 }: DockItemProps) {
     const ref = React.useRef<HTMLElement | null>(null)
-    const [isHovered, setIsHovered] = React.useState(false)
-    const [isFocused, setIsFocused] = React.useState(false)
     // The magnified width is a motion value, which cannot be resolved on the
     // server. Rendering it during SSR produces "56px" from the server and 56 on
     // the client — a hydration mismatch. Hold the resting size until mount, when
     // both sides agree, then let the motion value take over.
     const [isMounted, setIsMounted] = React.useState(false)
     React.useEffect(() => setIsMounted(true), [])
-    const showLabel = showLabels && (isHovered || isFocused)
     const isVertical = position === "left" || position === "right"
     const edge = EDGE[position]
     // Real app icons (`src` images, or opt-in `fullBleed` nodes) fill the whole tile.
@@ -151,12 +158,21 @@ function DockItem({
     const controlProps = {
         ref: (element: HTMLElement | null) => { ref.current = element },
         "aria-label": item.label,
-        "aria-current": item.isActive ? "page" as const : undefined,
-        onClick: item.onClick,
-        onFocus: () => setIsFocused(true),
-        onBlur: () => setIsFocused(false),
-        onMouseEnter: () => setIsHovered(true),
-        onMouseLeave: () => setIsHovered(false),
+        "aria-current": item.isActive ? (item.href?.includes("#") ? "location" as const : "page" as const) : undefined,
+        onClick: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+            resetInteraction()
+            item.onClick?.(event)
+        },
+        onFocus: (event: React.FocusEvent<HTMLElement>) => {
+            onFocusChange(event.currentTarget.matches(":focus-visible") ? item.id : null)
+        },
+        onBlur: () => onFocusChange(null),
+        onPointerEnter: (event: React.PointerEvent) => {
+            if (event.pointerType === "mouse") onHoverChange(item.id)
+        },
+        onPointerLeave: (event: React.PointerEvent) => {
+            if (event.pointerType === "mouse") onHoverChange(null)
+        },
         className: cn(
             "group/dock-item relative block shrink-0 cursor-pointer rounded-2xl",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:focus-visible:ring-white/50"
@@ -203,7 +219,7 @@ function DockItem({
                             isFullBleed
                                 ? undefined
                                 : {
-                                      boxShadow: isHovered
+                                      boxShadow: hover
                                           ? "0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.5)"
                                           : "0 4px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)",
                                   }
@@ -235,7 +251,7 @@ function DockItem({
                                 style={{
                                     background:
                                         "linear-gradient(135deg, rgba(255,255,255,0.6) 0%, transparent 50%, transparent 100%)",
-                                    opacity: isHovered ? 0.9 : 0.5,
+                                    opacity: hover ? 0.9 : 0.5,
                                 }}
                             />
                         )}
@@ -312,25 +328,32 @@ function DockItem({
             </motion.div>
 
             {/* Active indicator */}
-            <AnimatePresence initial={false}>
-                {item.isActive && (
-                    <motion.div
-                        initial={reducedMotion ? false : { scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={reducedMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                        className={cn(
-                            "absolute h-1 w-1 rounded-full",
-                            edge.dot,
-                            "bg-neutral-600 dark:bg-white/80"
-                        )}
-                    />
-                )}
-            </AnimatePresence>
+            {item.isActive && (
+                <motion.span
+                    aria-hidden="true"
+                    data-dock-indicator=""
+                    layoutId={reducedMotion ? undefined : "active-dot"}
+                    transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 30 }}
+                    className={cn(
+                        "pointer-events-none absolute h-1 w-1 rounded-full",
+                        edge.dot,
+                        "bg-neutral-600 dark:bg-white/80"
+                    )}
+                />
+            )}
         </>
     )
 
     return item.href ? (
-        <MotionLink href={item.href} scroll={item.scroll} {...controlProps}>{contents}</MotionLink>
+        <MotionLink
+            href={item.href}
+            scroll={item.scroll}
+            target={item.newTab ? "_blank" : undefined}
+            rel={item.newTab ? "noopener noreferrer" : undefined}
+            {...controlProps}
+        >
+            {contents}
+        </MotionLink>
     ) : (
         <motion.button type="button" {...controlProps}>{contents}</motion.button>
     )
@@ -347,22 +370,33 @@ function MagneticDock({
     className,
 }: MagneticDockProps) {
     const mousePosition = useMotionValue(Infinity)
+    const [hoveredId, setHoveredId] = React.useState<string | null>(null)
+    const [focusedId, setFocusedId] = React.useState<string | null>(null)
+    const layoutGroupId = React.useId()
     const reducedMotion = useReducedMotion() ?? false
     const isVertical = position === "left" || position === "right"
 
-    const handleMouseMove = React.useCallback(
-        (e: React.MouseEvent) => {
-            if (isVertical) {
-                mousePosition.set(e.clientY)
-            } else {
-                mousePosition.set(e.clientX)
-            }
-        },
-        [mousePosition, isVertical]
-    )
-
-    const handleMouseLeave = () => {
+    const clearPointer = React.useCallback(() => {
+        setHoveredId(null)
         mousePosition.set(Infinity)
+    }, [mousePosition])
+
+    const resetInteraction = React.useCallback(() => {
+        clearPointer()
+        setFocusedId(null)
+    }, [clearPointer])
+
+    React.useEffect(() => {
+        window.addEventListener("blur", resetInteraction)
+        window.addEventListener("pageshow", resetInteraction)
+        return () => {
+            window.removeEventListener("blur", resetInteraction)
+            window.removeEventListener("pageshow", resetInteraction)
+        }
+    }, [resetInteraction])
+
+    const handlePointerMove = (event: React.PointerEvent) => {
+        if (event.pointerType === "mouse") mousePosition.set(isVertical ? event.clientY : event.clientX)
     }
 
     // Concentric corners, as on macOS: the icon artwork's radius (22.5% of its
@@ -393,8 +427,12 @@ function MagneticDock({
 
     return (
         <motion.div
-            onMouseMove={reducedMotion ? undefined : handleMouseMove}
-            onMouseLeave={handleMouseLeave}
+            onPointerMove={reducedMotion ? undefined : handlePointerMove}
+            onPointerLeave={clearPointer}
+            onPointerCancel={clearPointer}
+            onPointerDownCapture={(event) => {
+                if (event.pointerType !== "mouse") resetInteraction()
+            }}
             className={cn(
                 "inline-flex items-center gap-0 p-1",
                 // Continuous (squircle) corners where supported; squircles read
@@ -412,19 +450,25 @@ function MagneticDock({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-            {items.map((item) => (
-                <DockItem
-                    key={item.id}
-                    item={item}
-                    mouseX={mousePosition}
-                    iconSize={iconSize}
-                    maxScale={maxScale}
-                    magneticDistance={magneticDistance}
-                    showLabels={showLabels}
-                    position={position}
-                    reducedMotion={reducedMotion}
-                />
-            ))}
+            <LayoutGroup id={layoutGroupId}>
+                {items.map((item) => (
+                    <DockItem
+                        key={item.id}
+                        item={item}
+                        mouseX={mousePosition}
+                        iconSize={iconSize}
+                        maxScale={maxScale}
+                        magneticDistance={magneticDistance}
+                        hover={hoveredId === item.id}
+                        showLabel={showLabels && (hoveredId ?? focusedId) === item.id}
+                        onHoverChange={setHoveredId}
+                        onFocusChange={setFocusedId}
+                        resetInteraction={resetInteraction}
+                        position={position}
+                        reducedMotion={reducedMotion}
+                    />
+                ))}
+            </LayoutGroup>
         </motion.div>
     )
 }
