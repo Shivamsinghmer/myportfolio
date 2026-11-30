@@ -60,11 +60,11 @@
   --footer-earth-ocean: 35 112 190;
   --footer-earth-light: 169 220 249;
   --footer-earth-cloud: 246 251 255;
-  --hero-wave-stop-1: 30 39 54;
-  --hero-wave-stop-2: 19 54 103;
-  --hero-wave-stop-3: 35 112 190;
-  --hero-wave-stop-4: 142 196 232;
-  --hero-wave-stop-5: 216 118 82;
+  --hero-wave-stop-1: 58 35 56;
+  --hero-wave-stop-2: 112 47 74;
+  --hero-wave-stop-3: 179 72 69;
+  --hero-wave-stop-4: 210 115 55;
+  --hero-wave-stop-5: 186 95 31;
   --frame-max-w: 800px;
 }
 
@@ -84,11 +84,11 @@
   --accent-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
   --ring: oklch(0.556 0 0);
-  --hero-wave-stop-1: 28 42 66;
-  --hero-wave-stop-2: 38 88 156;
-  --hero-wave-stop-3: 84 156 232;
-  --hero-wave-stop-4: 184 224 250;
-  --hero-wave-stop-5: 235 148 104;
+  --hero-wave-stop-1: 63 33 62;
+  --hero-wave-stop-2: 126 47 79;
+  --hero-wave-stop-3: 206 73 75;
+  --hero-wave-stop-4: 245 145 70;
+  --hero-wave-stop-5: 255 193 87;
 }
 
 .frame-gutter-dots {
