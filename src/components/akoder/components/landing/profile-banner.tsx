@@ -11,6 +11,7 @@ import Logo from "../../../ui/Logo";
 import { profileBannerConfig } from "../../config/profile-banner";
 import {
   playPortfolioSound,
+  preparePortfolioSound,
   setSoundEnabled,
   soundEnabled,
   subscribeSoundEnabled,
@@ -31,7 +32,6 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
   const [glitching, setGlitching] = useState(false);
   const [sound, setSound] = useState(false);
   const reduceMotion = useReducedMotion();
-  const audioRef = useRef<HTMLAudioElement>(null);
   const swapTimer = useRef<number | null>(null);
   const endTimer = useRef<number | null>(null);
 
@@ -48,11 +48,7 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
   function switchPortrait() {
     if (endTimer.current !== null) return;
 
-    const audio = audioRef.current;
-    if (soundEnabled() && audio) {
-      audio.currentTime = 0;
-      void audio.play().catch(() => {});
-    }
+    void playPortfolioSound("avatar");
 
     const nextPortrait = () => setPortraitIndex((current) => (current + 1) % portraits.length);
     if (reduceMotion) {
@@ -72,7 +68,7 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
   }
 
   function toggleSound() {
-    const enabled = !sound;
+    const enabled = !soundEnabled();
     setSoundEnabled(enabled);
     if (enabled) void playPortfolioSound("theme");
   }
@@ -138,6 +134,11 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
             aria-label="Switch avatar"
             aria-controls="hero-portrait"
             aria-describedby="hero-portrait-message"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") preparePortfolioSound("avatar");
+            }}
+            onPointerDown={() => preparePortfolioSound("avatar")}
+            onFocus={() => preparePortfolioSound("avatar")}
             onClick={switchPortrait}
           >
             <Zap size={16} aria-hidden="true" />
@@ -168,7 +169,6 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
         <span className="sr-only" aria-live="polite">
           Portrait {portraitIndex + 1} of {portraits.length}
         </span>
-        <audio ref={audioRef} src="/avatar-glitch.wav" preload="none" />
       </div>
     </div>
   );

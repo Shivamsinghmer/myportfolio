@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
 import Navbar from './Navbar/Navbar';
@@ -9,11 +9,31 @@ import Contact from '../features/contact/Contact';
 import Footer from './Footer/Footer';
 import { FrameGutters } from '../akoder/components/shared/frame-gutters';
 import { useCurtainReady } from './CurtainReady';
+import { useSensoryUI } from '../ui/sensory-ui/config/provider';
 import entranceStyles from './portfolio-entrance.module.css';
 
 const ClientLayout = ({ children }) => {
     const home = usePathname() === '/';
     const entranceReady = useCurtainReady();
+    const { enabled: soundEnabled, playSound } = useSensoryUI();
+
+    useEffect(() => {
+        if (!entranceReady || !soundEnabled) return;
+
+        function playBackgroundSound(event) {
+            if (event.defaultPrevented || event.detail !== 1 || event.button !== 0 ||
+                event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const target = event.target;
+            if (!(target instanceof Element) ||
+                target.closest('a, button, input, textarea, select, label, summary, audio, video, [contenteditable], [role="button"], [role="link"], [tabindex]') ||
+                window.getSelection()?.isCollapsed === false) return;
+            void playSound('interaction.subtle', { volume: 0.55 });
+        }
+
+        document.addEventListener('click', playBackgroundSound);
+        return () => document.removeEventListener('click', playBackgroundSound);
+    }, [entranceReady, playSound, soundEnabled]);
+
     const itemVariants = {
         hidden: { opacity: 0, y: 30 },
         visible: {

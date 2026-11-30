@@ -9,9 +9,11 @@ const ThemeContext = createContext();
 export const ThemeProvider = ({ children }) => {
     const [theme, setTheme] = useState(() => {
         if (typeof window !== 'undefined') {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme) {
-                return savedTheme;
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme) return savedTheme;
+            } catch {
+                // Use the default when storage is blocked.
             }
         }
         return 'dark';
@@ -24,7 +26,11 @@ export const ThemeProvider = ({ children }) => {
         } else {
             root.classList.remove('dark');
         }
-        localStorage.setItem('theme', theme);
+        try {
+            localStorage.setItem('theme', theme);
+        } catch {
+            // The selected theme still applies for the current page session.
+        }
     }, [theme]);
 
     const toggleTheme = async (e) => {

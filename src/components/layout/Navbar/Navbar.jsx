@@ -7,6 +7,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { socialLinks } from '../../../data/portfolioData';
 import { PortfolioSticker } from '../../akoder/components/shared/portfolio-sticker';
 import { MagneticDock } from '../../ui/magnetic-dock';
+import { useSensoryUI } from '../../ui/sensory-ui/config/provider';
 import Logo from '../../ui/Logo';
 import { scrollToSection } from '../../ui/SmoothScroll';
 
@@ -24,6 +25,7 @@ function isPlainClick(event) {
 export default function Navbar() {
     const pathname = usePathname();
     const { toggleTheme } = useTheme();
+    const { playSound } = useSensoryUI();
     const [activeSection, setActiveSection] = useState('hero');
     const pendingSection = useRef(null);
 
@@ -84,6 +86,7 @@ export default function Navbar() {
 
     const goToSection = (id) => (event) => {
         if (!isPlainClick(event)) return;
+        void playSound('navigation.tab');
         if (pathname !== '/') {
             pendingSection.current = id;
             return;
@@ -99,7 +102,9 @@ export default function Navbar() {
     };
 
     function goHome(event) {
-        if (pathname !== '/' || !isPlainClick(event)) return;
+        if (!isPlainClick(event)) return;
+        void playSound('navigation.backward');
+        if (pathname !== '/') return;
         event.preventDefault();
         if (window.location.hash) window.history.pushState(null, '', '/');
         scrollToSection();

@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { VerseText } from "../verse-text";
 import { RoleLine } from "./role-line";
 import { heroConfig, personalClientConfig } from "../../config/portfolio";
-import { soundEnabled } from "../../../../lib/portfolio-sound";
+import { playPortfolioSound, stopPortfolioSound } from "../../../../lib/portfolio-sound";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 
@@ -20,28 +20,9 @@ const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
-  const vibrateAudio = useRef<HTMLAudioElement>(null);
+  const waveLoop = useRef(false);
   const [isLocationTooltipOpen, setIsLocationTooltipOpen] = useState(false);
   const [locationTime, setLocationTime] = useState<string | null>(null);
-
-  const handleWaveAudio = (play: boolean) => {
-    const audio = vibrateAudio.current;
-    if (!audio) {
-      return;
-    }
-
-    if (play) {
-      if (!soundEnabled()) return;
-      audio.currentTime = 0;
-      audio.playbackRate = 1;
-      audio.volume = 0.6;
-      audio.play().catch(() => {});
-      return;
-    }
-
-    audio.pause();
-    audio.currentTime = 0;
-  };
 
   useEffect(() => {
     if (!isLocationTooltipOpen) return;
@@ -57,10 +38,13 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
   }, [isLocationTooltipOpen]);
 
   useEffect(() => {
-    const vibrate = vibrateAudio.current;
-
+    const stopWhenHidden = () => {
+      if (document.hidden) stopPortfolioSound("wave");
+    };
+    document.addEventListener("visibilitychange", stopWhenHidden);
     return () => {
-      vibrate?.pause();
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      stopPortfolioSound("wave");
     };
   }, []);
 
@@ -85,16 +69,23 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
               }
             />
             <span className={`${styles.wave} no-js-visible flex items-center`}>
-              <span
-                className="inline-block text-xl leading-none"
-                onMouseEnter={() => {
-                  handleWaveAudio(true);
+              <button
+                type="button"
+                aria-label="Play greeting sound"
+                className="inline-block cursor-pointer rounded-sm text-xl leading-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "mouse") return;
+                  waveLoop.current = true;
+                  void playPortfolioSound("wave", { loop: true });
                 }}
-                onMouseLeave={() => handleWaveAudio(false)}
-                onFocus={() => handleWaveAudio(true)}
-                onBlur={() => handleWaveAudio(false)}
-                onTouchStart={() => handleWaveAudio(true)}
-                onTouchEnd={() => handleWaveAudio(false)}
+                onPointerLeave={() => {
+                  if (waveLoop.current) stopPortfolioSound("wave");
+                  waveLoop.current = false;
+                }}
+                onClick={() => {
+                  waveLoop.current = false;
+                  void playPortfolioSound("wave");
+                }}
               >
                 {typeof heroConfig.waveEmoji === "string" ? (
                   <span
@@ -112,7 +103,7 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
                     aria-hidden="true"
                   />
                 )}
-              </span>
+              </button>
             </span>
             </div>
             <span
@@ -156,7 +147,6 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
         </div>
       </div>
 
-      <audio src="/akoder/vibration.mp3" ref={vibrateAudio} loop preload="none" />
     </section>
   );
 }

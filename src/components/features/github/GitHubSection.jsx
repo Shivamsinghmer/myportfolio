@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useCurtainReady } from '../../layout/CurtainReady';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
-import { Github, ArrowUpRight, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import {
     ContributionGraph,
@@ -43,10 +43,10 @@ const GitHubSection = () => {
     const [totalContributions, setTotalContributions] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    const [attempt, setAttempt] = useState(0);
 
     // Tooltip State
     const [hoveredBlock, setHoveredBlock] = useState(null); // { activity, x, y }
-    const containerRef = useRef(null);
 
     // PREMIUM DARK GREEN THEME
     const { theme: currentTheme } = useTheme();
@@ -75,39 +75,37 @@ const GitHubSection = () => {
 
     const theme = currentTheme === 'dark' ? darkTheme : lightTheme;
 
-    const getLevel = (count) => {
-        if (count === 0) return 0;
-        if (count < 3) return 1;
-        if (count < 6) return 2;
-        if (count < 10) return 3;
-        return 4;
-    };
-
-    const [mounted, setMounted] = useState(false);
-
     useEffect(() => {
-        setMounted(true);
+        const controller = new AbortController();
         const fetchData = async () => {
             try {
-                const res = await fetch('/api/github');
-                if (!res.ok) throw new Error("Failed to fetch");
+                const res = await fetch('/api/github', { signal: controller.signal });
+                if (!res.ok) {
+                    if (!controller.signal.aborted) setError(true);
+                    return;
+                }
                 const data = await res.json();
-
-                if (data.error) throw new Error(data.error);
+                if (controller.signal.aborted) return;
 
                 setContributionData(data.contributions);
                 setTotalContributions(data.totalContributions);
 
-            } catch (err) {
-                console.error("GitHub Fetch Error:", err);
-                setError(true);
+            } catch {
+                if (!controller.signal.aborted) setError(true);
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
         };
 
         fetchData();
-    }, []);
+        return () => controller.abort();
+    }, [attempt]);
+
+    function retry() {
+        setError(false);
+        setLoading(true);
+        setAttempt((current) => current + 1);
+    }
 
     // Tooltip Handlers
     const handleMouseEnter = (e, activity) => {
@@ -123,9 +121,6 @@ const GitHubSection = () => {
         setHoveredBlock(null);
     };
 
-    if (error) return null;
-    if (!mounted) return null;
-
     return (
         <>
             <PortalTooltip
@@ -134,7 +129,6 @@ const GitHubSection = () => {
             />
 
             <motion.div
-                ref={containerRef}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={entranceReady ? { opacity: 1, y: 0 } : undefined}
                 viewport={{ once: true, margin: "-50px" }}
@@ -188,6 +182,13 @@ const GitHubSection = () => {
                             </div>
                             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gray-400 animate-pulse">Syncing contributions</span>
                         </div>
+                    ) : error ? (
+                        <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
+                            <p role="status">GitHub activity is temporarily unavailable.</p>
+                            <button type="button" className="rounded-sm underline underline-offset-4" onClick={retry}>
+                                Try again
+                            </button>
+                        </div>
                     ) : (
                         <div className="w-full flex flex-col relative">
                             <ContributionGraph
@@ -224,7 +225,7 @@ const GitHubSection = () => {
                                             <span className="text-gray-950 dark:text-white font-bold tabular-nums">
                                                 {totalContributions.toLocaleString()}
                                             </span>
-                                            {" "}commits in the past year
+                                            {" "}contributions in the past year
                                         </span>
                                     </div>
 

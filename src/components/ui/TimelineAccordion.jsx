@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCurtainReady } from '../layout/CurtainReady';
+import { useSensoryUI } from './sensory-ui/config/provider';
 import styles from './timeline-accordion.module.css';
 
 const timeline = 'ml-1 flex flex-col gap-3 border-l border-(--frame-line) pl-3 sm:ml-4 sm:gap-5 sm:pl-6';
@@ -15,6 +16,7 @@ export default function TimelineAccordion({ entries }) {
     const [openIndex, setOpenIndex] = useState(null);
     const entranceReady = useCurtainReady();
     const reduceMotion = useReducedMotion();
+    const { playSound } = useSensoryUI();
 
     return (
         <div className={timeline}>
@@ -41,7 +43,10 @@ export default function TimelineAccordion({ entries }) {
                                 aria-labelledby={titleId}
                                 aria-expanded={open}
                                 aria-controls={panelId}
-                                onClick={() => setOpenIndex((current) => current === index ? null : index)}
+                                onClick={() => {
+                                    void playSound(open ? 'overlay.collapse' : 'overlay.expand');
+                                    setOpenIndex(open ? null : index);
+                                }}
                             >
                                 <span className="grid min-w-0 gap-2">
                                     <span id={titleId} className="font-instrument text-2xl italic leading-tight sm:text-3xl">

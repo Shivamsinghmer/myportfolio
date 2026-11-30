@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useSensoryUI } from "../../../ui/sensory-ui/config/provider";
 import styles from "./hero.module.css";
 
 const roleTransition = { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };
@@ -10,6 +11,7 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
   const heading = useRef<HTMLHeadingElement>(null);
   const inView = useInView(heading);
   const reduceMotion = useReducedMotion();
+  const { playSound } = useSensoryUI();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -38,7 +40,10 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
             aria-pressed={paused}
             title={paused ? "Resume rotating titles" : "Pause rotating titles"}
             disabled={Boolean(reduceMotion) || roles.length < 2}
-            onClick={() => setPaused((current) => !current)}
+            onClick={() => {
+              void playSound("interaction.toggle");
+              setPaused((current) => !current);
+            }}
           >
             <span className={styles.roleTrack} aria-hidden="true">
               {roles.map((title) => (

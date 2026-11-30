@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 
-export async function GET() {
-    const username = "ShivamSinghMer";
-    const token = process.env.GITHUB_TOKEN;
+const username = 'ShivamSinghMer';
+const revalidate = 3600;
 
-    if (!token) {
-        return NextResponse.json({ error: "GitHub token not configured. Please add GITHUB_TOKEN to your .env file." }, { status: 500 });
-    }
+function contributionDay(date, count) {
+    const level = count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 10 ? 3 : 4;
+    return { date, count, level };
+}
 
+async function fetchGraphQLCalendar(token) {
     const query = `
         query($username: String!) {
             user(login: $username) {
@@ -26,50 +27,63 @@ export async function GET() {
         }
     `;
 
-    try {
-        const response = await fetch('https://api.github.com/graphql', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                query,
-                variables: { username },
-            }),
-            next: { revalidate: 3600 } // Cache for 1 hour
-        });
+    const response = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, variables: { username } }),
+        next: { revalidate },
+        signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return null;
 
-        const data = await response.json();
+    const { data, errors } = await response.json();
+    const calendar = data?.user?.contributionsCollection?.contributionCalendar;
+    if (errors?.length || !calendar?.weeks?.length) return null;
+    return {
+        totalContributions: calendar.totalContributions,
+        contributions: calendar.weeks.flatMap(({ contributionDays }) =>
+            contributionDays.map(({ date, contributionCount }) => contributionDay(date, contributionCount))),
+    };
+}
 
-        if (data.errors) {
-            return NextResponse.json({ error: data.errors[0].message }, { status: 400 });
-        }
+async function fetchPublicCalendar() {
+    const response = await fetch(`https://github.com/users/${username}/contributions`, {
+        headers: { 'Accept-Language': 'en-US' },
+        next: { revalidate },
+        signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
 
-        const calendar = data.data.user.contributionsCollection.contributionCalendar;
-
-        const getLevel = (count) => {
-            if (count === 0) return 0;
-            if (count < 3) return 1;
-            if (count < 6) return 2;
-            if (count < 10) return 3;
-            return 4;
-        };
-
-        const contributions = calendar.weeks.flatMap(week =>
-            week.contributionDays.map(day => ({
-                date: day.date,
-                count: day.contributionCount,
-                level: getLevel(day.contributionCount)
-            }))
-        );
-
-        return NextResponse.json({
-            totalContributions: calendar.totalContributions,
-            contributions
-        });
-
-    } catch (error) {
-        return NextResponse.json({ error: "Failed to fetch GitHub data" }, { status: 500 });
+    const html = await response.text();
+    // GitHub puts the exact count in each cell's associated tooltip.
+    const counts = new Map();
+    for (const [, id, count] of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*(No|[\d,]+)\s+contributions?\b/gi)) {
+        counts.set(id, count.toLowerCase() === 'no' ? 0 : Number(count.replaceAll(',', '')));
     }
+
+    const days = new Map();
+    for (const [cell] of html.matchAll(/<td\b[^>]*\bdata-date="[^"]+"[^>]*>/g)) {
+        const date = cell.match(/\bdata-date="(\d{4}-\d{2}-\d{2})"/)?.[1];
+        const id = cell.match(/\sid="([^"]+)"/)?.[1];
+        const count = counts.get(id);
+        if (!date || !Number.isSafeInteger(count)) return null;
+        days.set(date, contributionDay(date, count));
+    }
+    if (days.size < 365) return null;
+
+    const contributions = Array.from(days.values()).sort((a, b) => a.date.localeCompare(b.date));
+    return {
+        totalContributions: contributions.reduce((sum, day) => sum + day.count, 0),
+        contributions,
+    };
+}
+
+export async function GET() {
+    const token = process.env.GITHUB_TOKEN?.trim();
+    const authenticated = token ? await fetchGraphQLCalendar(token).catch(() => null) : null;
+    const calendar = authenticated ?? await fetchPublicCalendar().catch(() => null);
+    if (!calendar) {
+        return NextResponse.json({ error: 'GitHub activity is temporarily unavailable.' }, { status: 503 });
+    }
+    return NextResponse.json(calendar);
 }
