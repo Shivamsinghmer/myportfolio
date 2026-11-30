@@ -4,10 +4,11 @@ const notes = { mascot: [480, 720, 960], theme: [620, 415], orbit: [330, 495, 66
 let context;
 
 export function soundEnabled() {
+    if (typeof window === 'undefined') return true;
     try {
-        return window.localStorage.getItem(soundKey) === 'on';
+        return window.localStorage.getItem(soundKey) !== 'off';
     } catch {
-        return false;
+        return true;
     }
 }
 
