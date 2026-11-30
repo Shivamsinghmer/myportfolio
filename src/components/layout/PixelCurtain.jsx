@@ -5,6 +5,7 @@ const rowCount = 47;
 const wakeColumns = 34;
 const wakePatternCount = 6;
 const palette = ['#0a0a0a', '#292929', '#606060', '#a6a6a6', '#ededed', '#fff'];
+const panelEase = { x1: 0.44, x2: 0.28 };
 
 function grain(row, column, seed) {
     const mixed = Math.imul(row + seed, 1597334677) ^ Math.imul(column + 1, 3812015801);
@@ -23,12 +24,20 @@ function pixelColor(row, column, seed) {
 }
 
 function pixelPattern(colorAtRow) {
-    const bands = Array.from({ length: rowCount }, (_, row) => {
-        const start = 100 * row / rowCount;
-        const end = 100 * (row + 1) / rowCount;
-        return `${colorAtRow(row)} ${start.toFixed(3)}% ${end.toFixed(3)}%`;
-    });
-    return `linear-gradient(to bottom, ${bands.join(', ')})`;
+    const bands = [];
+    let start = 0;
+    const firstColor = colorAtRow(0);
+    let color = firstColor;
+    for (let row = 1; row <= rowCount; row++) {
+        const nextColor = row < rowCount ? colorAtRow(row) : null;
+        if (nextColor === color) continue;
+        bands.push(`${color} ${(100 * start / rowCount).toFixed(3)}% ${(100 * row / rowCount).toFixed(3)}%`);
+        start = row;
+        color = nextColor;
+    }
+    return bands.length === 1
+        ? `linear-gradient(${firstColor}, ${firstColor})`
+        : `linear-gradient(to bottom, ${bands.join(', ')})`;
 }
 
 function makeTrail(seed) {
@@ -36,8 +45,7 @@ function makeTrail(seed) {
         pixelPattern((row) => pixelColor(row, column, seed)));
 }
 
-// Match the panel's cubic-bezier(.45, 0, .1, 1) so each stationary column
-// lights up just after the moving edge passes it.
+// Invert the panel curve so each wake column lights up as the edge passes it.
 function timeAtDistance(distance) {
     let low = 0;
     let high = 1;
@@ -48,7 +56,8 @@ function timeAtDistance(distance) {
     }
 
     const point = (low + high) / 2;
-    return 1.35 * (1 - point) ** 2 * point + 0.3 * (1 - point) * point ** 2 + point ** 3;
+    return 3 * panelEase.x1 * (1 - point) ** 2 * point
+        + 3 * panelEase.x2 * (1 - point) * point ** 2 + point ** 3;
 }
 
 const curtainSides = [
@@ -70,7 +79,10 @@ const curtainSides = [
     }),
 }));
 
-const patternStyles = { '--pixel-rows': rowCount };
+const patternStyles = {
+    '--pixel-rows': rowCount,
+    '--panel-ease': `cubic-bezier(${panelEase.x1}, 0, ${panelEase.x2}, 1)`,
+};
 for (let pattern = 0; pattern < wakePatternCount; pattern++) {
     patternStyles[`--wake-pattern-${pattern}`] = pixelPattern((row) => {
         const noise = grain(row, pattern, 131);

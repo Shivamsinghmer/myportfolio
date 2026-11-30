@@ -50,40 +50,56 @@ export function SectionRail({
     if (targets.length === 0) return;
 
     const scrollSource = root ?? window;
+    const viewportRail = window.matchMedia("(width > 959px)");
     let frame = 0;
+    let positions: number[] = [];
+    let limit = 0;
+    let activationOffset = 0;
+    let needsMeasure = true;
 
     const track = () => {
       frame = 0;
-      const activationLine = root
-        ? root.getBoundingClientRect().top + 24
-        : Math.min(window.innerHeight / 2, 110);
-      const remaining = root
-        ? root.scrollHeight - root.scrollTop - root.clientHeight
-        : document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
-      let current = targets[0];
+      if (variant === "viewport" && !viewportRail.matches) return;
 
-      for (const target of targets) {
-        if (target.getBoundingClientRect().top <= activationLine) current = target;
+      const scrollTop = root?.scrollTop ?? window.scrollY;
+      if (needsMeasure) {
+        const rootTop = root?.getBoundingClientRect().top ?? 0;
+        positions = targets.map((target) => target.getBoundingClientRect().top - rootTop + scrollTop);
+        limit = root
+          ? root.scrollHeight - root.clientHeight
+          : document.documentElement.scrollHeight - window.innerHeight;
+        activationOffset = root ? 24 : Math.min(window.innerHeight / 2, 110);
+        needsMeasure = false;
       }
-
-      setTracked((remaining < 4 ? targets[targets.length - 1] : current).id);
+      let current = targets[0];
+      positions.forEach((top, index) => {
+        if (top <= scrollTop + activationOffset) current = targets[index];
+      });
+      setTracked((limit - scrollTop < 4 ? targets[targets.length - 1] : current).id);
     };
 
     const scheduleTrack = () => {
+      if (variant === "viewport" && !viewportRail.matches) return;
       if (!frame) frame = window.requestAnimationFrame(track);
     };
-    const observer = new ResizeObserver(scheduleTrack);
+    const scheduleMeasure = () => {
+      needsMeasure = true;
+      scheduleTrack();
+    };
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(root ?? document.documentElement);
     for (const target of targets) observer.observe(target);
     scrollSource.addEventListener("scroll", scheduleTrack, { passive: true });
-    window.addEventListener("resize", scheduleTrack);
-    scheduleTrack();
+    window.addEventListener("resize", scheduleMeasure);
+    viewportRail.addEventListener("change", scheduleMeasure);
+    scheduleMeasure();
 
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(frame);
       scrollSource.removeEventListener("scroll", scheduleTrack);
-      window.removeEventListener("resize", scheduleTrack);
+      window.removeEventListener("resize", scheduleMeasure);
+      viewportRail.removeEventListener("change", scheduleMeasure);
     };
   }, [activeId, scrollIds, scrollRootRef, variant]);
 

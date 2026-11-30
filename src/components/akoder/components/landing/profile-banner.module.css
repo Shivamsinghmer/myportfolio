@@ -37,6 +37,12 @@
   margin: -28px 24px 16px;
 }
 
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :global(#hero[data-entrance-ready="false"]) :is(.bannerLogo, .profileRow) {
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :global(#hero[data-entrance-ready="true"]) .bannerLogo {
     animation: banner-enter 320ms cubic-bezier(.22, 1, .36, 1) backwards;

@@ -97,23 +97,13 @@
     --entrance-delay: 160ms;
   }
 
-  .headline {
-    --entrance-delay: 220ms;
-  }
-
-  .description {
-    --entrance-delay: 300ms;
-  }
-
-  .location,
-  .headline,
-  .description {
+  .location {
     animation:
       text-entrance 460ms var(--motion-ease-standard) var(--entrance-delay) backwards,
       fade-in 240ms var(--motion-ease-standard) var(--entrance-delay) backwards;
   }
 
-  :global(#hero[data-entrance-ready="false"]) :is(.wave, .dot, .location, .headline, .description) {
+  :global(#hero[data-entrance-ready="false"]) :is(.wave, .dot, .location) {
     animation-play-state: paused;
   }
 }
@@ -142,12 +132,10 @@
 
 @keyframes text-entrance {
   from {
-    filter: blur(3px);
     transform: translateY(10px);
   }
 
   to {
-    filter: blur(0);
     transform: translateY(0);
   }
 }

@@ -22,7 +22,7 @@ export default function ProjectWindow({ project, preload = false }) {
                         alt={`${project.title} screenshot`}
                         fill
                         preload={preload}
-                        sizes="(max-width: 768px) 94vw, 460px"
+                        sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1000px) calc(50vw - 60px), 440px"
                     />
                 ) : (
                     <span>{project.title}</span>

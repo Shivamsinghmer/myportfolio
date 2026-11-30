@@ -73,6 +73,7 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
             <VerseText
               text={heroConfig.greeting}
               autoplay={entranceReady}
+              idle={false}
               frame={entranceReady ? undefined : -1}
               className="font-serif"
               style={
@@ -147,7 +148,7 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
           <RoleLine primary={heroConfig.primaryRole} roles={heroConfig.rotatingRoles} entranceReady={entranceReady} />
 
           <p
-            className={`${styles.description} no-js-visible mt-2 text-sm text-muted-foreground max-sm:text-xs`}
+            className="mt-2 text-sm text-muted-foreground max-sm:text-xs"
           >
             {heroConfig.description}
           </p>

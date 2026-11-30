@@ -18,12 +18,11 @@ import {
 import { HeroFluidDither } from "./hero-fluid-dither";
 import styles from "./profile-banner.module.css";
 
-const caveat = Caveat({ subsets: ["latin"], weight: "400" });
+const caveat = Caveat({ subsets: ["latin"], weight: "400", preload: false });
 const portraits = [
-  { src: "/pfp1.png", message: "Wake me up…" },
-  { src: "/pfp2.png", message: "Back to sleep?" },
+  { src: "/pfp1.webp", message: "Wake me up…" },
+  { src: "/pfp2.webp", message: "Back to sleep?" },
 ];
-const portraitSizes = "(min-width: 640px) 104px, 76px";
 const glitchLayers = [[-6, 6, -3, 0], [6, -6, 3, 0]];
 const glitchTransition = { duration: 0.3 };
 
@@ -98,8 +97,9 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
                 alt={index === portraitIndex ? profileBannerConfig.profileLabel : ""}
                 aria-hidden={index !== portraitIndex}
                 fill
-                sizes={portraitSizes}
+                unoptimized
                 loading="eager"
+                fetchPriority={index === 0 ? "high" : "low"}
                 className={styles.profileImage}
                 data-active={index === portraitIndex}
               />
@@ -116,7 +116,7 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
                 exit={{ opacity: 0 }}
                 transition={glitchTransition}
               >
-                <Image src={portraits[portraitIndex].src} alt="" fill sizes={portraitSizes} className={styles.profileImage} />
+                <Image src={portraits[portraitIndex].src} alt="" fill unoptimized className={styles.profileImage} />
               </motion.div>
             ))}
             {glitching && (
@@ -168,7 +168,7 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
         <span className="sr-only" aria-live="polite">
           Portrait {portraitIndex + 1} of {portraits.length}
         </span>
-        <audio ref={audioRef} src="/avatar-glitch.wav" preload={sound ? "auto" : "none"} />
+        <audio ref={audioRef} src="/avatar-glitch.wav" preload="none" />
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 let scroller;
@@ -21,9 +20,12 @@ export function scrollToSection(element = null) {
 export default function SmoothScroll() {
     useEffect(() => {
         const useLenis = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
+        let disposed = false;
 
-        const updateScroller = () => {
+        const updateScroller = async () => {
             if (useLenis.matches && !scroller) {
+                const { default: Lenis } = await import('lenis').catch(() => ({}));
+                if (!Lenis || disposed || !useLenis.matches || scroller) return;
                 scroller = new Lenis({
                     autoRaf: true,
                     duration: 0.85,
@@ -39,6 +41,7 @@ export default function SmoothScroll() {
         updateScroller();
         useLenis.addEventListener('change', updateScroller);
         return () => {
+            disposed = true;
             useLenis.removeEventListener('change', updateScroller);
             scroller?.destroy();
             scroller = undefined;

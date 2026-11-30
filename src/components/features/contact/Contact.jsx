@@ -89,7 +89,7 @@ const resumeLinks = [
         id: 'resume',
         label: 'Resume',
         icon: FileDescriptionIcon,
-        href: '/resume.pdf',
+        href: '/Resume.pdf',
         type: 'image',
         preview: PLACEHOLDER_RESUME
     }

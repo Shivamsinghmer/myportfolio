@@ -1,13 +1,54 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
 // --- Components ---
 import Header from '../components/features/header/Header';
 import { SectionRail } from '../components/akoder/components/section-rail';
 import Projects from '../components/features/projects/Projects';
 import Education from '../components/features/education/Education';
 import Experience from '../components/features/experience/Experience';
+import DeferredHomeSection from '../components/features/home/DeferredHomeSection';
+import JsonLd from '../components/layout/JsonLd';
+import { socialLinks } from '../data/portfolioData';
+import { homepageDescription, homepageTitle, pageMetadata, personId, siteName, siteOrigin } from '../lib/site-metadata';
+
+export const metadata = pageMetadata({
+    path: '/',
+    title: { absolute: homepageTitle },
+    socialTitle: homepageTitle,
+    description: homepageDescription,
+    image: '/social/portfolio.png',
+    imageAlt: 'Shivam Singh Mer, Full Stack Developer based in Kanpur, India',
+});
+
+const profileData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebSite',
+            '@id': `${siteOrigin}/#website`,
+            url: `${siteOrigin}/`,
+            name: siteName,
+            publisher: { '@id': personId },
+        },
+        {
+            '@type': 'ProfilePage',
+            '@id': `${siteOrigin}/#profile`,
+            url: `${siteOrigin}/`,
+            name: homepageTitle,
+            description: homepageDescription,
+            isPartOf: { '@id': `${siteOrigin}/#website` },
+            mainEntity: { '@id': personId },
+        },
+        {
+            '@type': 'Person',
+            '@id': personId,
+            name: siteName,
+            url: `${siteOrigin}/`,
+            jobTitle: 'Full Stack Developer',
+            description: 'Full stack developer based in Kanpur, India.',
+            image: `${siteOrigin}/pfp1.webp`,
+            sameAs: [socialLinks.github, socialLinks.linkedin, socialLinks.twitter, socialLinks.instagram],
+        },
+    ],
+};
 
 const sections = [
     ['hero', 'Home'],
@@ -19,30 +60,17 @@ const sections = [
     ['contact', 'Contact'],
 ].map(([id, label]) => ({ id, label }));
 
-// Dynamically import ALL heavy components to reduce initial bundle
-const GitHubSection = dynamic(() => import('../components/features/github/GitHubSection'), {
-    ssr: false,
-    loading: () => (
-        <div className="flex items-center justify-center min-h-100">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-gray-100" />
-        </div>
-    )
-});
-
-const TechStack = dynamic(() => import('../components/features/home/TechStack'), {
-    ssr: false,
-});
-
 export default function Home() {
     return (
         <main className="mx-auto max-w-5xl">
+            <JsonLd data={profileData} />
             <SectionRail items={sections} />
             <Header />
             <div className="frame-panel" id="experience"><Experience /></div>
             <div className="frame-panel" id="work"><Projects /></div>
             <div className="frame-panel" id="education"><Education /></div>
-            <div className="frame-panel" id="stack"><TechStack /></div>
-            <div className="frame-panel" id="activity"><GitHubSection /></div>
+            <DeferredHomeSection id="stack" />
+            <DeferredHomeSection id="activity" />
         </main>
     );
 }

@@ -22,7 +22,7 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
   const role = roles[reduceMotion ? 0 : index] ?? roles[0];
 
   return (
-    <div className={`${styles.headline} ${styles.roleLine} no-js-visible`}>
+    <div className={styles.roleLine}>
       <h1 ref={heading} className={styles.primaryRole}>
         <span className={styles.roleJoiner}>I’m a </span>
         <span className={styles.roleFrame}>{primary}</span>

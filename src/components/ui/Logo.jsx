@@ -5,11 +5,12 @@ const Logo = ({ className = 'w-14 h-14' }) => {
     return (
         <Image
             className={className}
-            src="/logo.png"
+            src="/logo.webp"
             alt="Shivam Singh Mer Logo"
             width={56}
             height={55}
-            priority
+            unoptimized
+            loading="eager"
         />
     );
 };

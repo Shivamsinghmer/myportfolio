@@ -1,20 +1,13 @@
-@media (prefers-reduced-motion: no-preference) {
-  .frame[data-site-entrance="waiting"] {
-    opacity: 0;
-  }
-
-  .frame[data-site-entrance="ready"] {
-    animation: site-enter 260ms ease-out backwards;
-  }
-
-  .frame[data-site-entrance="ready"] .dock {
-    animation: dock-enter 460ms cubic-bezier(.22, 1, .36, 1) 140ms backwards;
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .frame[data-site-entrance="waiting"] .dock {
+    visibility: hidden;
   }
 }
 
-@keyframes site-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .frame[data-site-entrance="ready"] .dock {
+    animation: dock-enter 460ms cubic-bezier(.22, 1, .36, 1) 140ms backwards;
+  }
 }
 
 @keyframes dock-enter {

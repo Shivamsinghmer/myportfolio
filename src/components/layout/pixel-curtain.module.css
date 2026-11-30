@@ -1,9 +1,9 @@
 .curtain {
-  --pixel-size: clamp(2px, 0.3vw, 4px);
+  --pixel-size: clamp(1.5px, 0.2vw, 2.5px);
   --line-delay: 155ms;
-  --line-draw: 265ms;
-  --panel-delay: calc(var(--line-delay) + var(--line-draw) + 35ms);
-  --panel-travel: 820ms;
+  --line-draw: 375ms;
+  --panel-delay: calc(var(--line-delay) + var(--line-draw) + 70ms);
+  --panel-travel: 920ms;
   --wake-tail: 400ms;
   position: fixed;
   z-index: 10000;
@@ -17,15 +17,15 @@
   position: absolute;
   z-index: 2;
   inset-block: 0;
-  left: calc(50% - .5px);
+  left: 50%;
   width: 1px;
   background: #fff;
-  box-shadow: 0 0 3px rgb(255 255 255 / 32%);
-  transform: scaleY(0);
+  box-shadow: 0 0 5px rgb(255 255 255 / 54%);
+  transform: translateX(-50%) scaleY(0);
   transform-origin: center;
   animation:
-    seam-draw var(--line-draw) cubic-bezier(.25, .8, .25, 1) var(--line-delay) both,
-    seam-fade 95ms ease-out var(--panel-delay) forwards;
+    seam-draw var(--line-draw) cubic-bezier(.4, 0, .35, 1) var(--line-delay) both,
+    seam-fade 135ms ease-out var(--panel-delay) forwards;
 }
 
 .panel {
@@ -36,7 +36,7 @@
   background: #000;
   animation-duration: var(--panel-travel);
   animation-delay: var(--panel-delay);
-  animation-timing-function: cubic-bezier(.45, 0, .1, 1);
+  animation-timing-function: var(--panel-ease);
   animation-fill-mode: forwards;
 }
 
@@ -95,7 +95,7 @@
 }
 
 @keyframes seam-draw {
-  to { transform: scaleY(1); }
+  to { transform: translateX(-50%) scaleY(1); }
 }
 
 @keyframes seam-fade {

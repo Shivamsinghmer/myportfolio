@@ -1,3 +1,5 @@
+import { siteOrigin } from '../lib/site-metadata';
+
 export default function robots() {
     return {
         rules: {
@@ -5,6 +7,6 @@ export default function robots() {
             allow: '/',
             disallow: ['/api/'],
         },
-        sitemap: 'https://shivammer.me/sitemap.xml',
+        sitemap: `${siteOrigin}/sitemap.xml`,
     };
 }

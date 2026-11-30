@@ -51,18 +51,33 @@ function noise1D(x: number): number {
   return hash1(i) + (hash1(i + 1) - hash1(i)) * f;
 }
 
-function noise2D(x: number, y: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = smooth(x - ix);
-  const fy = smooth(y - iy);
+function createNoiseField(xStart: number, yStart: number, xScale: number, yScale: number) {
+  // Nearby pixels share the same lattice points. Hash each point once per draw.
+  const left = Math.floor(xStart);
+  const top = Math.floor(yStart);
+  const width = Math.floor(xStart + xScale) - left + 2;
+  const height = Math.floor(yStart + yScale) - top + 2;
+  const points = new Float64Array(width * height);
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      points[row * width + col] = hash2(left + col, top + row);
+    }
+  }
 
-  const a = hash2(ix, iy);
-  const b = hash2(ix + 1, iy);
-  const c = hash2(ix, iy + 1);
-  const d = hash2(ix + 1, iy + 1);
-
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  return (nx: number, ny: number) => {
+    const x = xStart + nx * xScale;
+    const y = yStart + ny * yScale;
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = smooth(x - ix);
+    const fy = smooth(y - iy);
+    const offset = (iy - top) * width + ix - left;
+    const a = points[offset];
+    const b = points[offset + 1];
+    const c = points[offset + width];
+    const d = points[offset + width + 1];
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
 }
 
 function ridge1D(x: number): number {
@@ -144,12 +159,14 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
       const rect = canvas.getBoundingClientRect();
       const nextCols = Math.max(1, Math.ceil(rect.width / PIXEL_SIZE));
       const nextRows = Math.max(1, Math.ceil(rect.height / PIXEL_SIZE));
+      if (nextCols === cols && nextRows === rows) return false;
 
       cols = nextCols;
       rows = nextRows;
       canvas.width = nextCols;
       canvas.height = nextRows;
       imageData = context.createImageData(nextCols, nextRows);
+      return true;
     };
 
     const draw = (time: number) => {
@@ -163,6 +180,8 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
       const rawAppear = Math.max(0, Math.min(1, appearElapsed / APPEAR_DURATION));
       const appearEase = 1 - Math.pow(1 - rawAppear, 3);
       const revealFloor = 0.14 + appearEase * 0.86;
+      const broadNoise = createNoiseField(t * 0.048, -t * 0.032, 7.4, 3.8);
+      const fineNoise = createNoiseField(11.4 - t * 0.065, t * 0.04, 17.5, 8.2);
 
       for (let c = 0; c < cols; c++) {
         const nx = c / colSpan;
@@ -176,16 +195,13 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
 
         const scatterRows = 4.5 + spikeStrength * 5;
         const maxRow = Math.min(rows - 1, Math.ceil(edgeRow + scatterRows));
-        const colAppearJitter = (noise1D(nx * 14 + 3.7) - 0.5) * 0.22;
+        const colAppearJitter = rawAppear < 1 ? (noise1D(nx * 14 + 3.7) - 0.5) * 0.22 : 0;
+        const logoDx = ((c + 0.5) * PIXEL_SIZE - 46) / 38;
 
         for (let r = 0; r <= maxRow; r++) {
           const distBelow = r - edgeRow;
           const ny = r / rowSpan;
           const bayer = (BAYER_4X4[(r & 3) * 4 + (c & 3)] + 0.5) / 16;
-
-          const voidBroad = noise2D(nx * 7.4 + t * 0.048, ny * 3.8 - t * 0.032);
-          const voidFine = noise2D(nx * 17.5 - t * 0.065 + 11.4, ny * 8.2 + t * 0.04);
-          const pocket = voidBroad * 0.66 + voidFine * 0.34;
 
           // Top-down Bayer materialize cascade on initial mount.
           const appearMask =
@@ -200,11 +216,13 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
                 );
           if (appearMask <= 0) continue;
 
+          const voidBroad = broadNoise(nx, ny);
+          const voidFine = fineNoise(nx, ny);
+          const pocket = voidBroad * 0.66 + voidFine * 0.34;
+
           // Carve a soft organic clearing around the top-left header logo so
           // dense blue pixels do not camouflage the mark.
-          const xPx = (c + 0.5) * PIXEL_SIZE;
           const yPx = (r + 0.5) * PIXEL_SIZE;
-          const logoDx = (xPx - 46) / 38;
           const logoDy = (yPx - 36) / 30;
           const logoDistSq =
             logoDx * logoDx + logoDy * logoDy + (voidFine - 0.5) * 0.28;
@@ -357,8 +375,7 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      resize();
-      draw(elapsed);
+      if (resize()) draw(elapsed);
     });
     resizeObserver.observe(canvas);
 
