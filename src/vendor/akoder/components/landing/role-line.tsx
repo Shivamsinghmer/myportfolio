@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useSensoryUI } from "../../../../components/ui/sensory-ui/config/provider";
-import styles from "./hero.module.css";
 
 const roleTransition = { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -24,18 +23,18 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
   const role = roles[reduceMotion ? 0 : index] ?? roles[0];
 
   return (
-    <div className={styles.roleLine}>
-      <h1 ref={heading} className={styles.primaryRole}>
-        <span className={styles.roleJoiner}>I’m a </span>
-        <span className={styles.roleFrame}>{primary}</span>
+    <div className="hero-intro-role-line">
+      <h1 ref={heading} className="hero-intro-primary-role">
+        <span className="hero-intro-role-joiner">I’m a </span>
+        <span className="hero-intro-role-frame">{primary}</span>
         {roles[0] && <span className="sr-only"> and {roles[0]}</span>}
       </h1>
       {role && (
-        <div className={styles.secondaryRole}>
-          <span className={styles.roleJoiner} aria-hidden="true">&amp;</span>
+        <div className="hero-intro-secondary-role">
+          <span className="hero-intro-role-joiner" aria-hidden="true">&amp;</span>
           <button
             type="button"
-            className={styles.roleButton}
+            className="hero-intro-role-button"
             aria-label="Pause rotating titles"
             aria-pressed={paused}
             title={paused ? "Resume rotating titles" : "Pause rotating titles"}
@@ -45,14 +44,14 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
               setPaused((current) => !current);
             }}
           >
-            <span className={styles.roleTrack} aria-hidden="true">
+            <span className="hero-intro-role-track" aria-hidden="true">
               {roles.map((title) => (
-                <span key={title} className={styles.roleMeasure}>{title}</span>
+                <span key={title} className="hero-intro-role-measure">{title}</span>
               ))}
               <AnimatePresence initial={false}>
                 <motion.span
                   key={role}
-                  className={styles.roleWord}
+                  className="hero-intro-role-word"
                   initial={{ opacity: 0, y: "42%", filter: "blur(6px)", scaleX: 0.96 }}
                   animate={{ opacity: 1, y: "0%", filter: "blur(0px)", scaleX: 1 }}
                   exit={{ opacity: 0, y: "-42%", filter: "blur(6px)", scaleX: 1.04 }}

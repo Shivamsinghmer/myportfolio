@@ -3,7 +3,6 @@ import { AboutMascots } from '@/vendor/akoder/components/landing/about-mascots';
 import ComponentCards from '@/features/components/ComponentCards';
 import { componentCatalog } from '@/features/components/catalog';
 import { pageMetadata, siteName } from '@/lib/site-metadata';
-import styles from '@/features/components/components.module.css';
 
 export const metadata = pageMetadata({
     path: '/components',
@@ -16,11 +15,11 @@ export const metadata = pageMetadata({
 
 export default function ComponentsPage() {
     return (
-        <main className={styles.page}>
-            <header className={styles.header}>
-                <div className={styles.featuredHeader}>
+        <main className="component-library-page">
+            <header className="component-library-header">
+                <div className="component-library-featured-header">
                     <div>
-                        <div className={styles.title}>
+                        <div className="component-library-title">
                             <Image src="/illustrations/components.svg" alt="" width={46} height={46} unoptimized />
                             <h1>Components</h1>
                         </div>
@@ -29,7 +28,7 @@ export default function ComponentsPage() {
                     <AboutMascots side="right" />
                 </div>
             </header>
-            <ComponentCards entries={componentCatalog} />
+            <ComponentCards entries={componentCatalog} showUpcoming />
         </main>
     );
 }

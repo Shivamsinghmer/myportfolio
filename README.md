@@ -70,7 +70,9 @@ A high-performance, aesthetically driven personal portfolio built with cutting-e
 
 The component library uses `src/features/components/catalog.js` for the homepage cards, `/components`, the detail routes, and the sitemap. To add a component, add its catalog entry and register its preview in `src/app/components/[slug]/page.jsx`. Set `featured` to display its card on the homepage. Each detail route reads the registered source files directly, so the Pixel Curtain docs stay in sync with the site entrance.
 
-The shadcn registry is defined in `registry.json`. After changing a published component, run `npm run build:registry` and commit the generated JSON in `public/r/`. The deployed site serves the catalog at `/r/registry.json` and Pixel Curtain at `/r/pixel-curtain.json`.
+See `COMPONENTS.md` for the component workflow, Pixel Curtain props, and registry publishing steps.
+
+The shadcn registry is defined in `registry.json`. After changing a published component, run `npm run build:registry` and commit the generated JSON in `public/r/`. The deployed site serves the catalog at `/r/registry.json` and Pixel Curtain at `/r/pixel-curtain.json`. Pixel Curtain installs as a single component file for React 19 and Tailwind CSS v4.
 
 ## 🎨 Design Philosophy
 

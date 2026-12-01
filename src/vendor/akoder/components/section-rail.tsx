@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode, type 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { cn } from "../../../lib/utils";
 import { scrollToSection } from "../../../components/ui/SmoothScroll";
-import styles from "./section-rail.module.css";
 
 export type RailItem = {
   id: string;
@@ -124,13 +123,13 @@ export function SectionRail({
   const activeIndex = Math.max(0, items.findIndex((item) => item.id === active));
 
   return (
-    <nav aria-label="Sections" className={cn(styles.rail, styles[variant], className)}>
-      <span className={styles.guide} aria-hidden="true" />
+    <nav aria-label="Sections" className={cn("section-rail-rail", variant === "contained" ? "section-rail-contained" : "section-rail-viewport", className)}>
+      <span className="section-rail-guide" aria-hidden="true" />
       {items.map((item, index) => {
         const isActive = active === item.id;
         const scale = dashScales[Math.min(Math.abs(index - activeIndex), dashScales.length - 1)];
         const marker = (
-          <span className={styles.dash} aria-hidden="true" style={{ "--dash-scale": scale } as CSSProperties} />
+          <span className="section-rail-dash" aria-hidden="true" style={{ "--dash-scale": scale } as CSSProperties} />
         );
 
         return (
@@ -142,7 +141,7 @@ export function SectionRail({
                     href={item.href}
                     aria-label={item.label}
                     aria-current={isActive ? "page" : undefined}
-                    className={styles.item}
+                    className="section-rail-item"
                   >
                     {marker}
                   </Link>
@@ -152,7 +151,7 @@ export function SectionRail({
                     aria-label={item.label}
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => goToSection(item.id)}
-                    className={styles.item}
+                    className="section-rail-item"
                   >
                     {marker}
                   </button>

@@ -10,7 +10,6 @@ import Footer from './Footer/Footer';
 import { FrameGutters } from '../../vendor/akoder/components/shared/frame-gutters';
 import { useCurtainReady } from './CurtainReady';
 import { useSensoryUI } from '../ui/sensory-ui/config/provider';
-import entranceStyles from './portfolio-entrance.module.css';
 
 const ClientLayout = ({ children }) => {
     const home = usePathname() === '/';
@@ -52,17 +51,17 @@ const ClientLayout = ({ children }) => {
     };
 
     return (
-        <div className={`site-frame ${entranceStyles.frame}`} data-site-entrance={entranceReady ? 'ready' : 'waiting'}>
+        <div className="site-frame group/site" data-site-entrance={entranceReady ? 'ready' : 'waiting'}>
             <noscript>
                 <style>{'.site-frame[data-site-entrance], [data-timeline-row] { opacity: 1 !important; transform: none !important; }'}</style>
             </noscript>
             <FrameGutters />
             <SmoothScroll />
-            <div className={`site-navigation-dock ${entranceStyles.dock}`}>
+            <div className="site-navigation-dock motion-safe:group-data-[site-entrance=ready]/site:animate-[dock-enter_460ms_cubic-bezier(.22,1,.36,1)_140ms_backwards] motion-safe:[@media(scripting:enabled)]:group-data-[site-entrance=waiting]/site:invisible">
                 <Navbar />
             </div>
             <div className={`font-inter selection:bg-gray-900 selection:text-white ${home ? 'text-foreground' : 'text-gray-600 dark:text-gray-400'}`}>
-                <div className={`relative z-10 w-full ${home ? '' : 'px-4 pt-8 sm:px-6'}`}>
+                <div className={`relative z-10 w-full ${home ? '' : 'px-4 sm:px-6'}`}>
                     <motion.div
                         initial="hidden"
                         whileInView={entranceReady ? 'visible' : undefined}

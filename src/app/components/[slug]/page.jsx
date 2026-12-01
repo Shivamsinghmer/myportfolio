@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, FileCode2 } from 'lucide-react';
 import PixelCurtainPreview from '@/features/components/PixelCurtainPreview';
-import InstallCommand from '@/features/components/InstallCommand';
+import { CodeBlock } from '@/components/ui/code-block';
 import { componentCatalog, componentPath } from '@/features/components/catalog';
-import styles from '@/features/components/component-detail.module.css';
 import { pageMetadata, siteName, siteOrigin } from '@/lib/site-metadata';
 
 const previews = { 'pixel-curtain': PixelCurtainPreview };
@@ -50,9 +49,9 @@ export default async function ComponentPage({ params }) {
     ];
 
     return (
-        <main className={styles.page}>
-            <header className={styles.header}>
-                <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+        <main className="component-detail-page">
+            <header className="component-detail-header">
+                <nav className="component-detail-breadcrumb" aria-label="Breadcrumb">
                     <Link href="/components">Components</Link>
                     <ChevronRight size={14} aria-hidden="true" />
                     <span aria-current="page">{entry.title}</span>
@@ -60,37 +59,49 @@ export default async function ComponentPage({ params }) {
                 <h1>{entry.title}</h1>
                 <p>{entry.description}</p>
             </header>
-            <div className={styles.layout}>
-                <div className={styles.body}>
+            <div className="component-detail-layout">
+                <div className="component-detail-body">
                     <Preview sources={sources} />
 
-                    <section id="installation" className={styles.docs} aria-labelledby="installation-title">
+                    <section id="installation" className="component-detail-docs" aria-labelledby="installation-title">
                         <h2 id="installation-title">Installation</h2>
                         {entry.registryItem && (
                             <>
                                 <p>Run this in a project configured for shadcn/ui.</p>
-                                <InstallCommand command={`npx shadcn@latest add ${siteOrigin}/r/${entry.registryItem}.json`} />
-                                <h3 className={styles.manualHeading}>Manual installation</h3>
+                                <CodeBlock
+                                    language="bash"
+                                    filename="Terminal"
+                                    code={`npx shadcn@latest add ${siteOrigin}/r/${entry.registryItem}.json`}
+                                    copyLabel="Copy install command"
+                                    showLineNumbers={false}
+                                    className="mt-3.5 rounded-[9px] border border-[#30313b]"
+                                />
+                                <h3 className="component-detail-manual-heading">Manual installation</h3>
                             </>
                         )}
-                        <p>Open the Code tab, then copy these files into the same folder in your React project.</p>
-                        <ul className={styles.installFiles}>
+                        <p>Open the Code tab and copy the source into your React 19 project with Tailwind CSS v4.</p>
+                        <ul className="component-detail-install-files">
                             {entry.sourceFiles.map((name) => (
                                 <li key={name}><FileCode2 size={16} aria-hidden="true" /> <code>{name}</code></li>
                             ))}
                         </ul>
                     </section>
 
-                    <section id="usage" className={styles.docs} aria-labelledby="usage-title">
+                    <section id="usage" className="component-detail-docs" aria-labelledby="usage-title">
                         <h2 id="usage-title">Usage</h2>
                         {entry.notes.map((note) => <p key={note}>{note}</p>)}
-                        <pre className={styles.example} tabIndex={0}><code>{entry.usage}</code></pre>
+                        <CodeBlock
+                            language="jsx"
+                            filename="Usage example"
+                            code={entry.usage}
+                            className="mt-3.5 rounded-[9px] border border-[#30313b]"
+                        />
                     </section>
 
                     {entry.props?.length > 0 && (
-                        <section id="props" className={styles.docs} aria-labelledby="props-title">
+                        <section id="props" className="component-detail-docs" aria-labelledby="props-title">
                             <h2 id="props-title">Props</h2>
-                            <dl className={styles.props}>
+                            <dl className="component-detail-props">
                                 {entry.props.map(({ name, type, defaultValue, description }) => (
                                     <div key={name}>
                                         <dt><code>{name}</code><span>{type} · default <code>{defaultValue}</code></span></dt>
@@ -102,11 +113,13 @@ export default async function ComponentPage({ params }) {
                     )}
                 </div>
 
-                <nav className={styles.contents} aria-label="On this page">
+            </div>
+            <nav className="component-detail-contents" aria-label="On this page">
+                <div className="component-detail-contents-inner">
                     <p>On this page</p>
                     <ul>{sections.map(({ id, label }) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
-                </nav>
-            </div>
+                </div>
+            </nav>
         </main>
     );
 }

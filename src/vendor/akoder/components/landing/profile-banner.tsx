@@ -17,7 +17,6 @@ import {
   subscribeSoundEnabled,
 } from "../../../../lib/portfolio-sound";
 import { HeroFluidDither } from "./hero-fluid-dither";
-import styles from "./profile-banner.module.css";
 
 const caveat = Caveat({ subsets: ["latin"], weight: "400", preload: false });
 const portraits = [
@@ -74,18 +73,18 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
   }
 
   return (
-    <div className={styles.banner}>
+    <div className="profile-banner-banner">
       <div
-        className={styles.waveStage}
+        className="profile-banner-wave-stage"
         role="img"
         aria-label={profileBannerConfig.label}
       >
-        <HeroFluidDither className={styles.waveCanvas} entranceReady={entranceReady} />
+        <HeroFluidDither className="profile-banner-wave-canvas" entranceReady={entranceReady} />
       </div>
-      <Logo className={styles.bannerLogo} />
-      <div className={styles.profileRow}>
-        <div className={styles.profile} id="hero-portrait">
-          <div className={styles.portraitCrop}>
+      <Logo className="profile-banner-banner-logo" />
+      <div className="profile-banner-profile-row">
+        <div className="profile-banner-profile" id="hero-portrait">
+          <div className="profile-banner-portrait-crop">
             {portraits.map(({ src }, index) => (
               <Image
                 key={src}
@@ -96,7 +95,7 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
                 unoptimized
                 loading="eager"
                 fetchPriority={index === 0 ? "high" : "low"}
-                className={styles.profileImage}
+                className="profile-banner-profile-image"
                 data-active={index === portraitIndex}
               />
             ))}
@@ -105,20 +104,20 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
             {glitching && glitchLayers.map((offsets, layerIndex) => (
               <motion.div
                 key={layerIndex}
-                className={styles.glitchLayer}
+                className="profile-banner-glitch-layer"
                 aria-hidden="true"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, x: offsets }}
                 exit={{ opacity: 0 }}
                 transition={glitchTransition}
               >
-                <Image src={portraits[portraitIndex].src} alt="" fill unoptimized className={styles.profileImage} />
+                <Image src={portraits[portraitIndex].src} alt="" fill unoptimized className="profile-banner-profile-image" />
               </motion.div>
             ))}
             {glitching && (
               <motion.span
                 key="rim"
-                className={styles.electricRim}
+                className="profile-banner-electric-rim"
                 aria-hidden="true"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0, 1, 0], rotate: [0, 1, -1, 0] }}
@@ -127,10 +126,10 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
             )}
           </AnimatePresence>
         </div>
-        <div className={styles.controls}>
+        <div className="profile-banner-controls">
           <button
             type="button"
-            className={`${styles.control} ${styles.avatarControl}`}
+            className="profile-banner-control profile-banner-avatar-control"
             aria-label="Switch avatar"
             aria-controls="hero-portrait"
             aria-describedby="hero-portrait-message"
@@ -142,13 +141,13 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
             onClick={switchPortrait}
           >
             <Zap size={16} aria-hidden="true" />
-            <span id="hero-portrait-message" className={styles.avatarMessage}>
+            <span id="hero-portrait-message" className="profile-banner-avatar-message">
               <span key={portraitIndex}>{portraits[portraitIndex].message}</span>
             </span>
           </button>
           <button
             type="button"
-            className={styles.control}
+            className="profile-banner-control"
             data-sound={sound}
             aria-label={sound ? "Disable sound effects" : "Enable sound effects"}
             aria-pressed={sound}
@@ -162,9 +161,9 @@ export function ProfileBanner({ entranceReady = true }: { entranceReady?: boolea
             )}
           </button>
         </div>
-        <a className={`${styles.hire} ${caveat.className}`} href={socialLinks.email}>
-          <span className={styles.hireLabel}>HIRE ME</span>
-          <span className={styles.hireArrow} aria-hidden="true" />
+        <a className={`profile-banner-hire ${caveat.className}`} href={socialLinks.email}>
+          <span className="profile-banner-hire-label">HIRE ME</span>
+          <span className="profile-banner-hire-arrow" aria-hidden="true" />
         </a>
         <span className="sr-only" aria-live="polite">
           Portrait {portraitIndex + 1} of {portraits.length}

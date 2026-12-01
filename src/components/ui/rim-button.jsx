@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import './rim-button.css';
 
 const arrow = (
     <svg className="dh-rim-button__arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">

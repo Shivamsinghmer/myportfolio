@@ -5,7 +5,6 @@ import { useCurtainReady } from '../../components/layout/CurtainReady';
 import { motion, useInView } from 'framer-motion';
 import { techStack } from '@/data/tech-stack';
 import { AboutMascots } from '../../vendor/akoder/components/landing/about-mascots';
-import './tech-stack.css';
 
 function LogoRow({ items, reverse = false }) {
     const entranceReady = useCurtainReady();
@@ -13,13 +12,13 @@ function LogoRow({ items, reverse = false }) {
     const inView = useInView(row);
 
     return (
-        <div className="tech-logo-row" ref={row} data-running={entranceReady && inView} data-reverse={reverse || undefined}>
-            <div className="tech-logo-track">
+        <div className="group/row min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] group-has-[a:focus-visible]/logos:overflow-visible group-has-[a:focus-visible]/logos:mask-none motion-reduce:overflow-visible motion-reduce:mask-none" ref={row} data-running={entranceReady && inView} data-reverse={reverse || undefined}>
+            <div className="flex w-max animate-[tech-logo-loop_65s_linear_infinite_paused] group-data-[running=true]/row:[animation-play-state:running] group-data-reverse/row:[animation-direction:reverse] group-hover/logos:[animation-play-state:paused]! group-has-[a:focus-visible]/logos:w-full group-has-[a:focus-visible]/logos:animate-none motion-reduce:w-full motion-reduce:animate-none">
                 {[false, true].map((duplicate) => (
-                    <ul className="tech-logo-group" key={String(duplicate)} aria-hidden={duplicate || undefined}>
+                    <ul className="flex flex-none gap-(--logo-gap) py-[7px] pe-(--logo-gap) group-has-[a:focus-visible]/logos:flex-auto group-has-[a:focus-visible]/logos:flex-wrap group-has-[a:focus-visible]/logos:pe-0 group-has-[a:focus-visible]/logos:aria-hidden:hidden motion-reduce:flex-auto motion-reduce:flex-wrap motion-reduce:pe-0 motion-reduce:aria-hidden:hidden" key={String(duplicate)} aria-hidden={duplicate || undefined}>
                         {items.map(({ name, url, icon, invertDark }) => (
-                            <li key={name}>
-                                <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={duplicate ? -1 : undefined}>
+                            <li key={name} className="w-20">
+                                <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={duplicate ? -1 : undefined} className="grid justify-items-center gap-[7px] rounded-lg px-[3px] py-2 text-center text-[11px]/[1.25] text-muted-foreground hover:bg-muted hover:text-foreground">
                                     <img
                                         src={icon}
                                         alt=""
@@ -27,7 +26,7 @@ function LogoRow({ items, reverse = false }) {
                                         height={36}
                                         loading="lazy"
                                         decoding="async"
-                                        className={invertDark ? 'dark:invert' : undefined}
+                                        className={`size-9 object-contain ${invertDark ? 'dark:invert' : ''}`}
                                     />
                                     <span>{name}</span>
                                 </a>
@@ -63,7 +62,7 @@ export default function TechStack() {
                 </motion.div>
             </div>
 
-            <div className="tech-logo-rows">
+            <div className="group/logos grid min-w-0 gap-2 [--logo-gap:clamp(10px,1.8vw,23px)]">
                 <LogoRow items={techStack.slice(0, midpoint)} />
                 <LogoRow items={techStack.slice(midpoint)} reverse />
             </div>

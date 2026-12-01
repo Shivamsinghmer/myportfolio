@@ -8,7 +8,7 @@ import { soundEnabled, subscribeSoundEnabled } from '../lib/portfolio-sound';
 export function Providers({ children }) {
     const sound = useSyncExternalStore(subscribeSoundEnabled, soundEnabled, () => false);
     return (
-        <SensoryUIProvider config={{ enabled: sound, theme: 'minimal', volume: 0.45, reducedMotion: 'force-on' }}>
+        <SensoryUIProvider config={{ enabled: sound, theme: 'minimal', volume: 0.45, categories: { hero: true }, reducedMotion: 'force-on' }}>
             <ThemeProvider>{children}</ThemeProvider>
         </SensoryUIProvider>
     );

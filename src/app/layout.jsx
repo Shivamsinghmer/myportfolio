@@ -1,7 +1,5 @@
 import Script from 'next/script';
 import './globals.css';
-import './portfolio-frame.css';
-import '../vendor/akoder/akoder.css';
 import { Providers } from './providers';
 import ClientLayout from '../components/layout/ClientLayout';
 import PixelCurtain from '../components/ui/pixel-curtain/PixelCurtain';

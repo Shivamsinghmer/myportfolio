@@ -1,5 +1,3 @@
-import styles from './pixel-curtain.module.css';
-
 const columnCount = 12;
 const rowCount = 47;
 const wakeColumns = 34;
@@ -80,6 +78,12 @@ const curtainSides = [
 }));
 
 const patternStyles = {
+    '--pixel-size': 'clamp(1.5px, 0.2vw, 2.5px)',
+    '--line-delay': '155ms',
+    '--line-draw': '375ms',
+    '--panel-delay': 'calc(var(--line-delay) + var(--line-draw) + 70ms)',
+    '--panel-travel': '920ms',
+    '--wake-tail': '400ms',
     '--pixel-rows': rowCount,
     '--panel-ease': `cubic-bezier(${panelEase.x1}, 0, ${panelEase.x2}, 1)`,
 };
@@ -91,30 +95,82 @@ for (let pattern = 0; pattern < wakePatternCount; pattern++) {
     });
 }
 
-export default function PixelCurtain({ contained = false } = {}) {
+const pixels = 'w-(--pixel-size) bg-repeat-y [background-size:100%_calc(var(--pixel-size)*var(--pixel-rows))]';
+
+// Keep the keyframes with the installable component so it only needs Tailwind.
+const motion = `
+@keyframes pc-seam-draw { to { transform: translateX(-50%) scaleY(1); } }
+@keyframes pc-seam-fade { to { opacity: 0; } }
+@keyframes pc-left { to { transform: translateX(-100%); } }
+@keyframes pc-right { to { transform: translateX(100%); } }
+@keyframes pc-light {
+  0%, 100% { opacity: 0; }
+  19%, 62% { opacity: 1; }
+}
+@keyframes pc-blink {
+  0%, 100% { opacity: .9; }
+  27% { opacity: .24; }
+  61% { opacity: .7; }
+  83% { opacity: .48; }
+}
+@keyframes pc-decay {
+  0%, 100% { opacity: 0; }
+  13% { opacity: .9; }
+  33% { opacity: .46; }
+  48% { opacity: .64; }
+  74% { opacity: .26; }
+}
+@keyframes pc-clear {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}`;
+
+export default function PixelCurtain({
+    contained = false,
+    speed = 1,
+    duration = 920,
+    pixelSize,
+    trailDuration = 400,
+} = {}) {
+    const pace = Number.isFinite(speed) && speed > 0 ? speed : 1;
+    const travel = Number.isFinite(duration) && duration > 0 ? duration : 920;
+    const trail = Number.isFinite(trailDuration) && trailDuration >= 0 ? trailDuration : 400;
+    const size = Number.isFinite(pixelSize) && pixelSize > 0 ? `${pixelSize}px` : patternStyles['--pixel-size'];
+    const styles = {
+        ...patternStyles,
+        '--pixel-size': size,
+        '--line-delay': `${155 / pace}ms`,
+        '--line-draw': `${375 / pace}ms`,
+        '--panel-travel': `${travel / pace}ms`,
+        '--wake-tail': `${trail / pace}ms`,
+        '--wake-scale': 1 / pace,
+    };
     return (
-        <div
-            className={contained ? `${styles.curtain} ${styles.contained}` : styles.curtain}
-            style={patternStyles}
-            data-pixel-curtain={contained ? undefined : ''}
-            data-pixel-curtain-preview={contained ? '' : undefined}
-            aria-hidden="true"
-        >
-            <div className={styles.wake}>
-                {curtainSides.flatMap(({ side, wake }) => wake.map((style, column) => (
-                    <span key={`${side}-${column}`} style={style} />
-                )))}
-            </div>
-            {curtainSides.map(({ side, trail }) => (
-                <div className={`${styles.panel} ${styles[side]}`} key={side}>
-                    <div className={styles.trail}>
-                        {trail.map((backgroundImage, column) => (
-                            <span key={column} style={{ backgroundImage }} />
-                        ))}
-                    </div>
+        <>
+            <style href="pixel-curtain-motion" precedence="default">{motion}</style>
+            <div
+                className={`${contained ? 'absolute z-[2]' : 'fixed z-[10000]'} pointer-events-none inset-0 overflow-hidden animate-[pc-clear_calc(var(--panel-delay)+var(--panel-travel)+var(--wake-tail))_step-end_both] motion-reduce:hidden`}
+                style={styles}
+                data-pixel-curtain={contained ? undefined : ''}
+                data-pixel-curtain-preview={contained ? '' : undefined}
+                aria-hidden="true"
+            >
+                <div className="absolute inset-0">
+                    {curtainSides.flatMap(({ side, wake }) => wake.map((style, column) => (
+                        <span key={`${side}-${column}`} style={style} className={`${pixels} absolute inset-y-0 opacity-0 [background-position:0_calc(var(--wake-offset)*var(--pixel-size))] animate-[pc-decay_calc(var(--wake-life)*var(--wake-scale))_ease-out_calc(var(--panel-delay)+var(--wake-time)*var(--panel-travel))_both]`} />
+                    )))}
                 </div>
-            ))}
-            <div className={styles.seam} />
-        </div>
+                {curtainSides.map(({ side, trail }) => (
+                    <div className={`${side === 'left' ? 'left-0 [animation-name:pc-left]' : 'right-0 [animation-name:pc-right]'} absolute inset-y-0 z-[1] w-[calc(50%+1px)] bg-black [animation-duration:var(--panel-travel)] [animation-delay:var(--panel-delay)] [animation-timing-function:var(--panel-ease)] [animation-fill-mode:forwards]`} key={side}>
+                        <div className={`${side === 'left' ? 'left-full' : 'right-full flex-row-reverse'} absolute inset-y-0 flex opacity-0 animate-[pc-light_calc(var(--panel-travel)+155ms)_ease-in-out_var(--panel-delay)_both]`}>
+                            {trail.map((backgroundImage, column) => (
+                                <span key={column} style={{ backgroundImage }} className={`${pixels} flex-none nth-[3n+1]:animate-[pc-blink_165ms_steps(1,end)_calc(var(--panel-delay)+25ms)_5] nth-[3n+2]:animate-[pc-blink_190ms_steps(1,end)_calc(var(--panel-delay)+70ms)_4_reverse]`} />
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                <div className="absolute inset-y-0 left-1/2 z-[2] w-px origin-center bg-white shadow-[0_0_5px_rgb(255_255_255/.54)] [transform:translateX(-50%)_scaleY(0)] animate-[pc-seam-draw_var(--line-draw)_cubic-bezier(.4,0,.35,1)_var(--line-delay)_both,pc-seam-fade_135ms_ease-out_var(--panel-delay)_forwards]" />
+            </div>
+        </>
     );
 }

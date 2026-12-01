@@ -13,11 +13,6 @@
           "path": "src/components/ui/pixel-curtain/PixelCurtain.jsx",
           "type": "registry:ui",
           "target": "@ui/pixel-curtain/PixelCurtain.jsx"
-        },
-        {
-          "path": "src/components/ui/pixel-curtain/pixel-curtain.module.css",
-          "type": "registry:file",
-          "target": "@ui/pixel-curtain/pixel-curtain.module.css"
         }
       ]
     }

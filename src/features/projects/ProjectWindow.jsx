@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { Window } from '../../components/ui/stageshow/window';
-import './project-window.css';
 
 export default function ProjectWindow({ project, preload = false }) {
     const address = project.live ? new URL(project.live).hostname : undefined;

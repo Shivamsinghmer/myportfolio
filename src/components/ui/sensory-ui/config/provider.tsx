@@ -15,6 +15,9 @@ import {
   type SensoryUIConfig,
 } from "./config";
 import type { SoundRole } from "./sound-roles";
+import type { SoundPackName } from "./registry";
+
+type RolePlaybackOptions = PlaySoundOptions & { pack?: SoundPackName };
 
 // ---------------------------------------------------------------------------
 // Context shape
@@ -27,7 +30,7 @@ export interface SensoryUIContextValue {
    */
   playSound: (
     role: SoundRole,
-    options?: PlaySoundOptions
+    options?: RolePlaybackOptions
   ) => Promise<SoundPlayback | null>;
   /** Whether the sound system is globally active. */
   enabled: boolean;
@@ -136,7 +139,7 @@ export function SensoryUIProvider({
   const playSound = React.useCallback(
     async (
       role: SoundRole,
-      options: PlaySoundOptions = {}
+      { pack, ...options }: RolePlaybackOptions = {}
     ): Promise<SoundPlayback | null> => {
       if (typeof window === "undefined") return null;
       if (!shouldPlay) return null;
@@ -152,7 +155,9 @@ export function SensoryUIProvider({
           role.startsWith("https://") ||
           role.startsWith("data:"));
 
-      const source = isRawSource ? role : resolveRole(role, config);
+      const source = isRawSource
+        ? role
+        : resolveRole(role, pack ? { ...config, theme: pack } : config);
       if (!source) return null;
 
       try {

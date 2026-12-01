@@ -8,7 +8,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import styles from "./about-mascots.module.css";
 
 type EyeKind = "dot" | "happy";
 type Tone = "teal" | "sun" | "peach" | "mint" | "lilac" | "claude";
@@ -95,15 +94,15 @@ const MASCOTS: Mascot[] = [
     shape: (
       <>
         <path
-          className={styles.bodyFill}
+          className="about-mascot-body-fill"
           d="M14 56V31c0-9 6-15 14-17l4-1 4 1c8 2 14 8 14 17v25Z"
         />
         <path
-          className={styles.hatFill}
+          className="about-mascot-hat-fill"
           d="M11 24c0-2.2 1.8-4 4-4h34c2.2 0 4 1.8 4 4s-1.8 4-4 4H15c-2.2 0-4-1.8-4-4Z"
         />
         <path
-          className={styles.hatFill}
+          className="about-mascot-hat-fill"
           d="M18 21c0-7 5-11 11-12l3-1 3 1c6 1 11 5 11 12Z"
         />
       </>
@@ -112,7 +111,7 @@ const MASCOTS: Mascot[] = [
     cheeks: false,
     details: (
       <ellipse
-        className={styles.snoutFill}
+        className="about-mascot-snout-fill"
         cx="37"
         cy="40"
         rx="6.5"
@@ -120,10 +119,10 @@ const MASCOTS: Mascot[] = [
       />
     ),
     accessory: (
-      <g className={styles.glass}>
-        <path d="M51.5 35 55 42" className={styles.glassHandle} />
-        <circle cx="47" cy="30" r="6.5" className={styles.glassLens} />
-        <path d="M43.5 27a4.5 4.5 0 0 1 3.5-1.8" className={styles.glassGlint} />
+      <g className="about-mascot-glass">
+        <path d="M51.5 35 55 42" className="about-mascot-glass-handle" />
+        <circle cx="47" cy="30" r="6.5" className="about-mascot-glass-lens" />
+        <path d="M43.5 27a4.5 4.5 0 0 1 3.5-1.8" className="about-mascot-glass-glint" />
       </g>
     ),
   },
@@ -147,15 +146,15 @@ function nextIndex(current: number, taken: number) {
 function Eye({ kind, x, y }: { kind: EyeKind; x: number; y: number }) {
   if (kind === "happy") {
     return (
-      <path d={`M${x - 2.7} ${y + 1.3}q2.7-3.6 5.4 0`} className={styles.line} />
+      <path d={`M${x - 2.7} ${y + 1.3}q2.7-3.6 5.4 0`} className="about-mascot-line" />
     );
   }
 
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className={styles.blink}>
+      <g className="about-mascot-blink">
         <rect x="-2.3" y="-3.8" width="4.6" height="7.6" rx="2.3" />
-        <circle cx="0.7" cy="-1.7" r="0.95" className={styles.glint} />
+        <circle cx="0.7" cy="-1.7" r="0.95" className="about-mascot-glint" />
       </g>
     </g>
   );
@@ -170,7 +169,7 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
       viewBox="0 0 64 56"
       aria-hidden="true"
       focusable="false"
-      className={styles.art}
+      className="about-mascot-art"
       data-tone={mascot.tone}
     >
       <defs>
@@ -189,18 +188,18 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
           <circle cx="3" cy="2.8" r="0.45" fill="var(--mascot-glint)" fillOpacity="0.22" />
         </pattern>
         <radialGradient id={`${uid}-light`} cx="34%" cy="22%" r="72%">
-          <stop offset="0" className={styles.lightStop} stopOpacity="0.46" />
-          <stop offset="0.48" className={styles.lightStop} stopOpacity="0.08" />
-          <stop offset="1" className={styles.darkStop} stopOpacity="0.14" />
+          <stop offset="0" className="about-mascot-light-stop" stopOpacity="0.46" />
+          <stop offset="0.48" className="about-mascot-light-stop" stopOpacity="0.08" />
+          <stop offset="1" className="about-mascot-dark-stop" stopOpacity="0.14" />
         </radialGradient>
       </defs>
 
       <g clipPath={`url(#${uid}-ledge)`}>
-        <g className={styles.body}>
-          <g className={styles.shade} transform="translate(2.6 1.7)">
+        <g className="about-mascot-body">
+          <g className="about-mascot-shade" transform="translate(2.6 1.7)">
             {mascot.shape}
           </g>
-          <g className={styles.base}>{mascot.shape}</g>
+          <g className="about-mascot-base">{mascot.shape}</g>
           <g clipPath={`url(#${uid}-shape)`}>
             <rect width="64" height="56" fill={`url(#${uid}-light)`} />
             <rect
@@ -208,14 +207,14 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
               height="56"
               fill={`url(#${uid}-grain)`}
             />
-            <g className={styles.rim}>{mascot.shape}</g>
+            <g className="about-mascot-rim">{mascot.shape}</g>
           </g>
-          <g className={styles.face}>
+          <g className="about-mascot-face">
             {mascot.details}
             {mascot.brows && (
               <path
                 d={`M${eyes.left[0] - 2.4} ${eyes.left[1] - 6}l3.8-.8M${eyes.right[0] - 1.4} ${eyes.right[1] - 6.8}l3.8.8`}
-                className={styles.brows}
+                className="about-mascot-brows"
               />
             )}
             <Eye kind={eyes.kind} x={eyes.left[0]} y={eyes.left[1]} />
@@ -231,7 +230,7 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
                   cy={cy}
                   rx="2.5"
                   ry="1.3"
-                  className={styles.cheek}
+                  className="about-mascot-cheek"
                 />
               ))}
           </g>
@@ -239,7 +238,7 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
         </g>
       </g>
 
-      <g className={styles.hands}>
+      <g className="about-mascot-hands">
         {[20.5, 43.5].map((x, index) => (
           <g key={x} transform={`rotate(${index ? 6 : -6} ${x} 44.5)`}>
             <rect
@@ -248,7 +247,7 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
               width="11.6"
               height="6"
               rx="3"
-              className={styles.shade}
+              className="about-mascot-shade"
             />
             <rect
               x={x - 6}
@@ -256,11 +255,11 @@ function MascotArt({ mascot, seed }: { mascot: Mascot; seed: number }) {
               width="11.6"
               height="5.8"
               rx="2.9"
-              className={styles.base}
+              className="about-mascot-base"
             />
             <path
               d={`M${x - 1.6} 42.6v2.4M${x + 1.6} 42.6v2.4`}
-              className={styles.knuckles}
+              className="about-mascot-knuckles"
             />
           </g>
         ))}
@@ -381,7 +380,7 @@ export function AboutMascots({ side }: { side?: "left" | "right" } = {}) {
           buttons.current[index] = node;
         }}
         type="button"
-        className={side ? `${styles.mascot} ${styles.inlineMascot}` : styles.mascot}
+        className={side ? `about-mascot-mascot about-mascot-inline-mascot` : "about-mascot-mascot"}
         data-side={slot.side}
         data-ducking={ducking[index] || undefined}
         style={{ "--mascot-delay": slot.delay } as CSSProperties}

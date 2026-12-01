@@ -9,7 +9,6 @@ import { playPortfolioSound, stopPortfolioSound } from "../../../../lib/portfoli
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 
-import styles from "./hero.module.css";
 
 const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: personalClientConfig.location.timeZone,
@@ -68,7 +67,7 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
                 } as CSSProperties
               }
             />
-            <span className={`${styles.wave} no-js-visible flex items-center`}>
+            <span className="hero-intro-wave no-js-visible flex items-center">
               <button
                 type="button"
                 aria-label="Play greeting sound"
@@ -108,13 +107,13 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
             </div>
             <span
               aria-hidden="true"
-              className={`${styles.dot} no-js-visible size-2 rounded-full bg-muted ring-1 ring-inset ring-muted max-sm:hidden`}
+              className={`hero-intro-dot no-js-visible size-2 rounded-full bg-muted ring-1 ring-inset ring-muted max-sm:hidden`}
             />
             <Tooltip onOpenChange={setIsLocationTooltipOpen}>
               <TooltipTrigger
                 className="group micro-transition flex min-h-4 shrink-0 items-center whitespace-nowrap rounded-sm text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 hover:text-foreground sm:text-sm"
               >
-                <span className={`${styles.location} no-js-visible flex items-center gap-1.5`}>
+                <span className={`hero-intro-location no-js-visible flex items-center gap-1.5`}>
                   <SiteSticker
                     name="earth"
                     size={18}
