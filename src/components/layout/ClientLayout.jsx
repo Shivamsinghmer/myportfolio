@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
 import Navbar from './Navbar/Navbar';
-import SmoothScroll from '../ui/SmoothScroll';
 import Contact from '../../features/contact/Contact';
 import Footer from './Footer/Footer';
 import { FrameGutters } from '../../vendor/akoder/components/shared/frame-gutters';
@@ -56,7 +55,6 @@ const ClientLayout = ({ children }) => {
                 <style>{'.site-frame[data-site-entrance], [data-timeline-row] { opacity: 1 !important; transform: none !important; }'}</style>
             </noscript>
             <FrameGutters />
-            <SmoothScroll />
             <div className="site-navigation-dock motion-safe:group-data-[site-entrance=ready]/site:animate-[dock-enter_460ms_cubic-bezier(.22,1,.36,1)_140ms_backwards] motion-safe:[@media(scripting:enabled)]:group-data-[site-entrance=waiting]/site:invisible">
                 <Navbar />
             </div>

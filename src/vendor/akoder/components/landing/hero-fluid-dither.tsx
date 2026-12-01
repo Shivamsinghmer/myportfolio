@@ -17,7 +17,14 @@ const APPEAR_DURATION = 0.65;
 
 function readRgb(styles: CSSStyleDeclaration, name: string): RgbTriplet {
   const parts = styles.getPropertyValue(name).trim().split(/\s+/).map(Number);
-  return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  const defaults: Record<string, RgbTriplet> = {
+    "--hero-wave-stop-1": [63, 33, 62],
+    "--hero-wave-stop-2": [126, 47, 79],
+    "--hero-wave-stop-3": [206, 73, 75],
+    "--hero-wave-stop-4": [245, 145, 70],
+    "--hero-wave-stop-5": [255, 193, 87],
+  };
+  return parts.length === 3 && parts.every(Number.isFinite) ? [parts[0], parts[1], parts[2]] : defaults[name];
 }
 
 function readPalette(element: Element): RgbTriplet[] {
@@ -131,8 +138,9 @@ function computeColumnProfile(
   };
 }
 
-export function HeroFluidDither({ className, entranceReady = true }: { className?: string; entranceReady?: boolean }) {
+export function HeroFluidDither({ className = "block h-full w-full", entranceReady = true, pixelSize = PIXEL_SIZE }: { className?: string; entranceReady?: boolean; pixelSize?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const resolution = Number.isFinite(pixelSize) ? Math.max(1, pixelSize) : PIXEL_SIZE;
 
   useEffect(() => {
     if (!entranceReady) return;
@@ -142,9 +150,11 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
     if (!context) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     let palette = readPalette(canvas);
     let cols = 0;
     let rows = 0;
+    let canvasWidth = 0;
     let imageData: ImageData | null = null;
     let frameId = 0;
     let visible = true;
@@ -157,8 +167,9 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const nextCols = Math.max(1, Math.ceil(rect.width / PIXEL_SIZE));
-      const nextRows = Math.max(1, Math.ceil(rect.height / PIXEL_SIZE));
+      canvasWidth = rect.width;
+      const nextCols = Math.max(1, Math.ceil(rect.width / resolution));
+      const nextRows = Math.max(1, Math.ceil(rect.height / resolution));
       if (nextCols === cols && nextRows === rows) return false;
 
       cols = nextCols;
@@ -196,7 +207,7 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
         const scatterRows = 4.5 + spikeStrength * 5;
         const maxRow = Math.min(rows - 1, Math.ceil(edgeRow + scatterRows));
         const colAppearJitter = rawAppear < 1 ? (noise1D(nx * 14 + 3.7) - 0.5) * 0.22 : 0;
-        const logoDx = ((c + 0.5) * PIXEL_SIZE - 46) / 38;
+        const logoDx = ((c + 0.5) * resolution - 46) / 38;
 
         for (let r = 0; r <= maxRow; r++) {
           const distBelow = r - edgeRow;
@@ -222,7 +233,7 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
 
           // Carve a soft organic clearing around the top-left header logo so
           // dense blue pixels do not camouflage the mark.
-          const yPx = (r + 0.5) * PIXEL_SIZE;
+          const yPx = (r + 0.5) * resolution;
           const logoDy = (yPx - 36) / 30;
           const logoDistSq =
             logoDx * logoDx + logoDy * logoDy + (voidFine - 0.5) * 0.28;
@@ -324,9 +335,10 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
         return;
       }
 
-      const dt = lastTimestamp ? Math.min(0.05, (timestamp - lastTimestamp) / 1000) : 0;
+      const dt = lastTimestamp ? Math.min(0.1, (timestamp - lastTimestamp) / 1000) : 0;
       lastTimestamp = timestamp;
       elapsed += dt;
+      const wasAppearing = appearElapsed < APPEAR_DURATION;
       if (appearElapsed < APPEAR_DURATION) {
         appearElapsed = Math.min(APPEAR_DURATION, appearElapsed + dt);
       }
@@ -337,13 +349,15 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
         pointerStrength = Math.min(1, pointerStrength + dt * 2.4);
       }
 
-      // Keep full 60fps during the initial 0.65s appear cascade and while
-      // hovering, then throttle slow ambient drift to ~20fps to cut idle CPU.
-      const highPriority = appearElapsed < APPEAR_DURATION || pointerStrength > 0.005;
-      if (highPriority || !lastDrawTimestamp || timestamp - lastDrawTimestamp >= 50) {
+      // Touch devices hold the completed frame. The desktop drift can use a
+      // lower draw rate than the reveal and the pointer response.
+      const settled = !canHover.matches && appearElapsed === APPEAR_DURATION;
+      const drawInterval = wasAppearing || pointerX >= 0 || pointerStrength > 0.005 ? 1000 / 30 : 1000 / 12;
+      if (settled || !lastDrawTimestamp || timestamp - lastDrawTimestamp >= drawInterval) {
         lastDrawTimestamp = timestamp;
         draw(elapsed);
       }
+      if (settled) return;
       frameId = window.requestAnimationFrame(tick);
     };
 
@@ -355,19 +369,19 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
         draw(elapsed);
         return;
       }
-      if (visible && !document.hidden && !frameId) {
+      const animated = canHover.matches || appearElapsed < APPEAR_DURATION;
+      if (visible && !document.hidden && animated && !frameId) {
         lastTimestamp = 0;
         frameId = window.requestAnimationFrame(tick);
-      } else if (!visible || document.hidden) {
+      } else if (!visible || document.hidden || !animated) {
         stopLoop();
       }
     };
 
     const handlePointerMove = (event: PointerEvent) => {
       if (reducedMotion.matches || event.pointerType !== "mouse") return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      pointerX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      if (canvasWidth <= 0) return;
+      pointerX = Math.max(0, Math.min(1, event.offsetX / canvasWidth));
     };
 
     const resetPointer = () => {
@@ -410,6 +424,7 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
     canvas.addEventListener("pointercancel", resetPointer);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     reducedMotion.addEventListener("change", handleMotionChange);
+    canHover.addEventListener("change", syncPlayback);
 
     resize();
     draw(elapsed);
@@ -425,14 +440,16 @@ export function HeroFluidDither({ className, entranceReady = true }: { className
       canvas.removeEventListener("pointercancel", resetPointer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       reducedMotion.removeEventListener("change", handleMotionChange);
+      canHover.removeEventListener("change", syncPlayback);
     };
-  }, [entranceReady]);
+  }, [entranceReady, resolution]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
       className={className}
+      style={{ imageRendering: "pixelated" }}
     />
   );
 }

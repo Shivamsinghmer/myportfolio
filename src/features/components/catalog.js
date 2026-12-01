@@ -1,3 +1,5 @@
+import { additionalComponents } from './additional-components';
+
 export const componentCatalog = [
     {
         slug: 'pixel-curtain',
@@ -29,9 +31,9 @@ export const componentCatalog = [
         registryItem: 'profile-switcher',
         sourceDirectory: 'profile-switcher',
         sourceFiles: ['ProfileSwitcher.jsx'],
-        usage: "import ProfileSwitcher from '@/components/ui/profile-switcher/ProfileSwitcher';\n\nconst portraits = [\n    { src: '/portrait-one.webp', alt: 'Shivam facing forward', message: 'Wake me up…' },\n    { src: '/portrait-two.webp', alt: 'Shivam smiling', message: 'Back to sleep?' },\n];\n\nexport default function Profile() {\n    return <ProfileSwitcher portraits={portraits} />;\n}",
+        usage: "import ProfileSwitcher from '@/components/ui/profile-switcher/ProfileSwitcher';\n\nconst portraits = [\n    { src: '/pfp1.webp', alt: 'Sleeping portrait', message: 'Wake me up…' },\n    { src: '/pfp2.webp', alt: 'Awake portrait', message: 'Back to sleep?' },\n];\n\nexport default function Profile() {\n    return <ProfileSwitcher portraits={portraits} soundSrc=\"/avatar-glitch.wav\" />;\n}",
         notes: [
-            'Use in a Next.js project with React 19 and Tailwind CSS v4. Add your own portraits to public/ and pass their paths. For manual installation, install framer-motion and lucide-react.',
+            'Use in a Next.js project with React 19 and Tailwind CSS v4. Save the example downloads in public/ or pass paths to your own portraits. For manual installation, install framer-motion and lucide-react.',
             'Pass soundSrc with an audio file path to enable the sound toggle.',
             'The glitch transition respects reduced-motion preferences.',
         ],
@@ -43,6 +45,7 @@ export const componentCatalog = [
             { name: 'className', type: 'string', defaultValue: '""', description: 'Additional class names for the control group.' },
         ],
     },
+    ...additionalComponents,
 ];
 
 export function componentPath(slug) {

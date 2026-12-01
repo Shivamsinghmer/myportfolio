@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react';
 import { useCurtainReady } from '../../components/layout/CurtainReady';
-import TimelineAccordion from '../../components/ui/TimelineAccordion';
+import TimelineAccordion from '../../components/ui/PortfolioTimeline';
 import { roles } from '@/data/experience';
 
 const entries = roles.map(({ company, role, ...details }) => ({

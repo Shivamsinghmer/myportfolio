@@ -22,7 +22,6 @@ A high-performance, aesthetically driven personal portfolio built with cutting-e
 
 ### Animation & Interaction
 - **[Framer Motion 12](https://www.framer.com/motion/)** - Production-ready animation library
-- **[Lenis](https://lenis.darkroom.engineering/)** - Smooth scroll library for cinematic experiences
 
 ### UI Components
 - **[Lucide React](https://lucide.dev/)** - Beautiful & consistent icon set
@@ -37,7 +36,7 @@ A high-performance, aesthetically driven personal portfolio built with cutting-e
 ### Design & UX
 - **🎨 Premium Glassmorphic UI** - Dark-themed design language with `backdrop-blur`, subtle gradients, and depth layering
 - **✨ Micro-interactions** - Fluid animations, hover effects, and state transitions powered by Framer Motion
-- **🌊 Smooth Scrolling** - Cinematic scroll experience implemented with Lenis
+- **🌊 Smooth navigation** - Native scrolling with smooth section jumps that respect reduced motion
 - **📱 Fully Responsive** - Optimized for mobile, tablet, and desktop with adaptive layouts
 - **🌓 Theme Support** - System-aware dark/light mode with smooth transitions
 

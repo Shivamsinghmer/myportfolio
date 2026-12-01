@@ -1,19 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Github, Twitter, Linkedin, Mail, FileText, Check, Copy, ExternalLink, ArrowUpRight, Instagram, Calendar, MessageCircleMore } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Check, Copy, ArrowUpRight, Calendar, MessageCircleMore } from 'lucide-react';
 import GithubIcon from '../../components/icons/GithubIcon';
-import TwitterIcon from '../../components/icons/TwitterIcon';
 import LinkedinIcon from '../../components/icons/LinkedinIcon';
 import InstagramIcon from '../../components/icons/InstagramIcon';
 import GmailIcon from '../../components/icons/GmailIcon';
 import FileDescriptionIcon from '../../components/icons/FileDescriptionIcon';
 
 
-import SectionHeading from '../../components/ui/SectionHeading';
 import { RimButton } from '../../components/ui/rim-button';
-import { ShimmeringText } from '../../components/ui/ShimmeringText';
 
 // --- ASSETS ---
 // Make sure these paths match your project structure
@@ -62,7 +59,10 @@ const socialLinks = [
         href: 'https://instagram.com/Bratt._rex',
         type: 'image',
         preview: instagramImg
-    },
+    }
+];
+
+const directLinks = [
     {
         id: 'mail',
         label: 'Email',
@@ -70,21 +70,15 @@ const socialLinks = [
         href: 'mailto:mershivam02@gmail.com',
         type: 'copy',
         content: 'mershivam02@gmail.com'
-    }
-];
-
-const meetingLinks = [
+    },
     {
-        id: 'meeting',
-        label: 'Schedule a Call',
-        icon: Calendar,
-        href: 'https://cal.com/brx-labz/30min',
+        id: 'WhatsApp',
+        label: 'WhatsApp',
+        icon: MessageCircleMore,
+        href: 'https://wa.me/9451201779',
         type: 'image',
-        preview: calendarImg
-    }
-];
-
-const resumeLinks = [
+        preview: whatsappImg
+    },
     {
         id: 'resume',
         label: 'Resume',
@@ -95,34 +89,43 @@ const resumeLinks = [
     }
 ];
 
-const texting = [
-    {
-        id: 'WhatsApp',
-        label: 'WhatsApp',
-        icon: MessageCircleMore,
-        href: 'https://wa.me/9451201779',
-        type: 'image',
-        preview: whatsappImg
-    }
-]
+const meetingLink = {
+    id: 'meeting',
+    label: 'Schedule a Call',
+    icon: Calendar,
+    href: 'https://cal.com/brx-labz/30min',
+    type: 'image',
+    preview: calendarImg
+};
 
 const SocialPill = ({ link }) => {
     const [isHovered, setIsHovered] = useState(false);
     const [copied, setCopied] = useState(false);
-    const iconRef = React.useRef(null);
+    const iconRef = useRef(null);
+    const copyTimer = useRef(null);
+    const reduceMotion = useReducedMotion();
+    const primary = link.id === 'meeting';
+    const copiesEmail = link.type === 'copy';
 
-    const handleAction = (e) => {
-        if (link.type === 'copy') {
-            e.preventDefault();
-            navigator.clipboard.writeText(link.content);
+    useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+    const handleAction = async (event) => {
+        if (!copiesEmail || !navigator.clipboard?.writeText) return;
+        event.preventDefault();
+        try {
+            await navigator.clipboard.writeText(link.content);
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            window.clearTimeout(copyTimer.current);
+            copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+        } catch {
+            window.location.href = link.href;
         }
     };
 
-    const handleMouseEnter = () => {
+    const handlePointerEnter = (event) => {
+        if (event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 900px)').matches) return;
         setIsHovered(true);
-        if (typeof iconRef.current?.startAnimation === 'function') {
+        if (!reduceMotion && typeof iconRef.current?.startAnimation === 'function') {
             iconRef.current.startAnimation();
         }
     };
@@ -136,18 +139,19 @@ const SocialPill = ({ link }) => {
 
     return (
         <div
-            className="relative inline-block"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
+            className="relative w-fit"
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handleMouseLeave}
         >
             {/* --- TOOLTIP --- */}
             <AnimatePresence>
                 {isHovered && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        aria-hidden="true"
+                        initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        exit={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
                         className="absolute bottom-full left-1/2 -translate-x-1/2 mb-4 z-50 pointer-events-none"
                     >
                         {link.type === 'image' ? (
@@ -165,7 +169,7 @@ const SocialPill = ({ link }) => {
 
                                 <div className="absolute bottom-0 left-0 right-0 p-3 flex items-center justify-between">
                                     <span className="text-[10px] font-semibold text-white/90 uppercase tracking-wider bg-black/50 backdrop-blur-md px-2 py-1 rounded-md border border-white/10">
-                                        {link.label} Profile
+                                        {link.label}
                                     </span>
                                     <ArrowUpRight size={14} className="text-white/70" />
                                 </div>
@@ -196,96 +200,52 @@ const SocialPill = ({ link }) => {
 
             <RimButton
                 as="a"
-                white={link.id !== 'meeting'}
-                withArrow={link.id === 'meeting'}
+                white={!primary}
+                withArrow={primary}
+                className={primary ? 'contact-primary' : 'contact-secondary'}
+                data-copy-email={copiesEmail || undefined}
                 href={link.href}
                 target={link.type === 'copy' ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 onClick={handleAction}
             >
                 <link.icon ref={iconRef} size={18} strokeWidth={2} aria-hidden="true" />
-                {link.label}
+                {copied ? 'Copied' : link.label}
             </RimButton>
+            {copiesEmail && <span role="status" className="sr-only">{copied ? 'Email address copied' : ''}</span>}
         </div>
     );
 };
 
 
-const Contact = () => {
-    return (
-        <motion.section
-            id="contact"
-            className="scroll-mt-24"
-            variants={{
-                hidden: { opacity: 0, y: 40, filter: 'blur(10px)' },
-                visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.5, ease: "easeOut" } }
-            }}
-        >
-            <div className="container mx-auto px-4 max-w-4xl">
-                <SectionHeading>Contact</SectionHeading>
+const Contact = () => (
+    <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-24 text-foreground">
+        <div className="grid items-end gap-5 pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6 sm:pb-8">
+            <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.18em] text-muted-foreground">Contact</p>
+                <h2 id="contact-heading" className="font-instrument text-[clamp(2.4rem,5.8vw,3.75rem)] leading-[.98] tracking-tight italic">
+                    Have a project in mind?
+                    <span className="mt-1 block">Let’s talk.</span>
+                </h2>
+            </div>
+            <SocialPill link={meetingLink} />
+        </div>
 
-                <div className="flex flex-col items-start gap-12 mt-8">
-                    <div className="space-y-4 max-w-2xl">
-                        <h2 className="text-4xl md:text-5xl font-instrument italic font-normal text-gray-900 dark:text-white tracking-tight leading-tight transition-colors">
-                            Have a project in mind? <br />
-                            <ShimmeringText text="Let’s talk." className="font-instrument italic font-normal text-gray-900 dark:text-white inline-block" />
-                        </h2>
-                    </div>
-
-                    <div className="w-full space-y-10">
-                        {/* 1. Social Links */}
-                        <div className="space-y-4">
-                            <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 block ml-1">
-                                Social Links
-                            </span>
-                            <div className="flex flex-wrap items-center gap-3">
-                                {socialLinks.map((link) => (
-                                    <SocialPill key={link.id} link={link} />
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                            {/* 2. Meeting */}
-                            <div className="space-y-4">
-                                <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 block ml-1">
-                                    Book a call
-                                </span>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {meetingLinks.map((link) => (
-                                        <SocialPill key={link.id} link={link} />
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* 3. Resume */}
-                            <div className="space-y-4">
-                                <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 block ml-1">
-                                    Resume
-                                </span>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {resumeLinks.map((link) => (
-                                        <SocialPill key={link.id} link={link} />
-                                    ))}
-                                </div>
-                            </div>
-                            {/* 4. Texting */}
-                            <div className="space-y-4">
-                                <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-zinc-400 block ml-1">
-                                    Texting
-                                </span>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {texting.map((link) => (
-                                        <SocialPill key={link.id} link={link} />
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div className="grid gap-5 border-t border-(--frame-line) pt-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-6 md:pt-6">
+            <div className="min-w-0">
+                <h3 className="mb-2.5 text-xs font-medium text-muted-foreground">Social links</h3>
+                <div className="grid w-fit grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-2">
+                    {socialLinks.map((link) => <SocialPill key={link.id} link={link} />)}
                 </div>
             </div>
-        </motion.section>
-    );
-};
+            <div>
+                <h3 className="mb-2.5 text-xs font-medium text-muted-foreground">Contact and résumé</h3>
+                <div className="flex flex-wrap gap-2">
+                    {directLinks.map((link) => <SocialPill key={link.id} link={link} />)}
+                </div>
+            </div>
+        </div>
+    </section>
+);
 
 export default Contact;

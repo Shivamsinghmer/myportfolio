@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import landPolygons from "./footer-earth-land.json";
 
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -28,13 +28,24 @@ function satelliteOrbit(width: number, height: number, visibleWidth: number): Ke
   });
 }
 
-function readColor(element: Element, name: string): number[] {
-  return getComputedStyle(element).getPropertyValue(name).trim().split(/\s+/).map(Number);
+const colors = {
+  deep: "19 54 103",
+  ocean: "35 112 190",
+  light: "169 220 249",
+  cloud: "246 251 255",
+};
+
+function readColor(element: Element, name: keyof typeof colors): number[] {
+  const configured = getComputedStyle(element).getPropertyValue(`--footer-earth-${name}`).trim();
+  return (configured || colors[name]).split(/\s+/).map(Number);
 }
 
-export function FooterEarth() {
+export function FooterEarth({ pixelSize = PIXEL_SIZE, orbitDuration = ORBIT_DURATION } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const satelliteRef = useRef<HTMLDivElement>(null);
+  const patternId = useId();
+  const resolution = Number.isFinite(pixelSize) ? Math.max(1, pixelSize) : PIXEL_SIZE;
+  const orbitTimeMs = Number.isFinite(orbitDuration) ? Math.max(1, orbitDuration) : ORBIT_DURATION;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -65,8 +76,8 @@ export function FooterEarth() {
       mapContext.fill("evenodd");
     }
     const land = mapContext.getImageData(0, 0, map.width, map.height).data;
-    const palette = ["deep", "ocean", "light", "cloud"].map((name) =>
-      readColor(canvas, `--footer-earth-${name}`),
+    const palette = (["deep", "ocean", "light", "cloud"] as const).map((name) =>
+      readColor(canvas, name),
     );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -143,18 +154,18 @@ export function FooterEarth() {
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.round(bounds.width / PIXEL_SIZE));
-      canvas.height = Math.max(1, Math.round(bounds.height / PIXEL_SIZE));
+      canvas.width = Math.max(1, Math.round(bounds.width / resolution));
+      canvas.height = Math.max(1, Math.round(bounds.height / resolution));
       const orbitTime = orbit?.currentTime ?? 0;
       orbit?.cancel();
       orbit = satelliteRef.current?.animate(satelliteOrbit(bounds.width, bounds.height, footer?.clientWidth ?? bounds.width), {
-        duration: ORBIT_DURATION,
+        duration: orbitTimeMs,
         iterations: Infinity,
         easing: "linear",
       });
       if (orbit) orbit.currentTime = orbitTime;
       updateOrbit();
-      draw();
+      if (visible) draw();
     };
     const tick = (time: number) => {
       if (!visible || document.hidden || reducedMotion.matches) {
@@ -174,8 +185,9 @@ export function FooterEarth() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = 0;
-      if (visible && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
-      else draw();
+      if (!visible || document.hidden) return;
+      if (reducedMotion.matches) draw();
+      else frame = requestAnimationFrame(tick);
     };
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -197,7 +209,7 @@ export function FooterEarth() {
       reducedMotion.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, []);
+  }, [resolution, orbitTimeMs]);
 
   return <>
     <div
@@ -207,19 +219,19 @@ export function FooterEarth() {
       style={{ transform: "translate(-120px, 12px) rotate(-28deg)" }}
     >
       <svg viewBox="0 0 64 48" className="h-full w-full" fill="none">
-        <g stroke="rgb(var(--footer-earth-deep))" strokeWidth="1.4" strokeLinejoin="round">
+        <g stroke="rgb(var(--footer-earth-deep, 19 54 103))" strokeWidth="1.4" strokeLinejoin="round">
           <path d="M21 26h23" />
-          <path d="m3 19 17-3 3 17-17 3zm38-6 17-3 3 17-17 3z" fill="rgb(var(--footer-earth-ocean))" />
-          <path d="m5 21 13-2 2 12-13 2zm38-6 13-2 2 12-13 2z" fill="rgb(var(--footer-earth-light))" />
-          <path d="m10 20 2 12m2-13 2 12M6 25l13-2M7 29l13-2m27-13 2 12m2-13 2 12m-9-7 13-2m-12 6 13-2" stroke="rgb(var(--footer-earth-ocean))" strokeWidth="1" />
+          <path d="m3 19 17-3 3 17-17 3zm38-6 17-3 3 17-17 3z" fill="rgb(var(--footer-earth-ocean, 35 112 190))" />
+          <path d="m5 21 13-2 2 12-13 2zm38-6 13-2 2 12-13 2z" fill="rgb(var(--footer-earth-light, 169 220 249))" />
+          <path d="m10 20 2 12m2-13 2 12M6 25l13-2M7 29l13-2m27-13 2 12m2-13 2 12m-9-7 13-2m-12 6 13-2" stroke="rgb(var(--footer-earth-ocean, 35 112 190))" strokeWidth="1" />
           <path d="m24 19 10-2 7 7-2 13-11 2-6-7z" fill="var(--muted)" />
-          <path d="m24 19 7 7 10-2-7-7z" fill="rgb(var(--footer-earth-cloud))" />
-          <path d="m31 26 10-2-2 13-11 2z" fill="rgb(var(--footer-earth-light))" />
+          <path d="m24 19 7 7 10-2-7-7z" fill="rgb(var(--footer-earth-cloud, 246 251 255))" />
+          <path d="m31 26 10-2-2 13-11 2z" fill="rgb(var(--footer-earth-light, 169 220 249))" />
           <path d="m31 26-3 13m4-22 1-6" />
-          <path d="m26 8 13-2c0 5-3 8-6 8s-6-2-7-6Z" fill="rgb(var(--footer-earth-cloud))" />
+          <path d="m26 8 13-2c0 5-3 8-6 8s-6-2-7-6Z" fill="rgb(var(--footer-earth-cloud, 246 251 255))" />
           <path d="m33 9 3-6m-1 0h2" strokeLinecap="round" />
         </g>
-        <path d="M25 27h2v2h-2zm1 5h2v2h-2zm7-3h2v2h-2zm2 4h2v2h-2z" fill="rgb(var(--footer-earth-ocean))" opacity="0.65" />
+        <path d="M25 27h2v2h-2zm1 5h2v2h-2zm7-3h2v2h-2zm2 4h2v2h-2z" fill="rgb(var(--footer-earth-ocean, 35 112 190))" opacity="0.65" />
       </svg>
     </div>
     <canvas
@@ -231,12 +243,12 @@ export function FooterEarth() {
     <noscript>
       <svg viewBox="0 0 720 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
-          <pattern id="earth-static-dither" width="4" height="4" patternUnits="userSpaceOnUse">
-            <rect width="2" height="2" fill="rgb(var(--footer-earth-ocean))" />
-            <rect x="2" y="2" width="2" height="2" fill="rgb(var(--footer-earth-light))" />
+          <pattern id={patternId} width="4" height="4" patternUnits="userSpaceOnUse">
+            <rect width="2" height="2" fill="rgb(var(--footer-earth-ocean, 35 112 190))" />
+            <rect x="2" y="2" width="2" height="2" fill="rgb(var(--footer-earth-light, 169 220 249))" />
           </pattern>
         </defs>
-        <circle cx="360" cy="532" r="490" fill="url(#earth-static-dither)" />
+        <circle cx="360" cy="532" r="490" fill={`url(#${patternId})`} />
       </svg>
     </noscript>
   </>;

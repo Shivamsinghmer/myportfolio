@@ -3,7 +3,10 @@
 import * as React from "react"
 import Link from "next/link"
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, LayoutGroup, useReducedMotion, type MotionValue } from "framer-motion"
-import { cn } from "../../lib/utils"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+const cn = (...values: ClassValue[]) => twMerge(clsx(values))
 
 const MotionLink = motion.create(Link)
 

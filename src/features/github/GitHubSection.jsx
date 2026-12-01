@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Github, Loader2 } from 'lucide-react';
@@ -8,38 +7,13 @@ import {
     ContributionGraph,
     ContributionGraphBlock,
     ContributionGraphCalendar,
+    ContributionTooltip,
 } from '../../components/ui/ContributionGraph';
 
 const contributionPalettes = {
     light: ['#f1f5f9', '#86efac', '#22c55e', '#15803d', '#022c22'],
     dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
 };
-
-function ContributionTooltip({ activity, position }) {
-    if (!activity || !position) return null;
-
-    return createPortal(
-        <div
-            role="tooltip"
-            className="pointer-events-none fixed z-99999"
-            style={{
-                left: position.x,
-                top: position.y,
-                transform: 'translate(-50%, calc(-100% - 10px))',
-            }}
-        >
-            <div className="flex flex-col items-center whitespace-nowrap rounded-md border border-white/10 bg-zinc-950 px-3 py-2 text-white shadow-xl">
-                <span className="text-xs font-semibold">
-                    {activity.count} {activity.count === 1 ? 'contribution' : 'contributions'}
-                </span>
-                <time dateTime={activity.date} className="mt-0.5 text-[10px] text-zinc-400">
-                    {activity.date}
-                </time>
-            </div>
-        </div>,
-        document.body
-    );
-}
 
 const GitHubSection = () => {
     const entranceReady = useCurtainReady();

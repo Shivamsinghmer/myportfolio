@@ -3,13 +3,29 @@ import { ArrowUpRight } from 'lucide-react';
 import { Window } from '@/components/ui/stageshow/window';
 import { componentPath } from './catalog';
 import ComponentCardPreview from './ComponentCardPreview';
+import LiveCatalogPreview from './LiveCatalogPreview';
 
-export default function ComponentCards({ entries, heading: Heading = 'h2', showUpcoming = false }) {
+export default function ComponentCards({ entries, heading: Heading = 'h2', showUpcoming = false, interactive = false }) {
     return (
         <>
             <ul className="component-library-cards">
                 {entries.map(({ slug, title, category, description, poster }) => (
-                    <li key={slug}>
+                    <li key={slug} className={interactive ? 'component-library-card min-w-0' : undefined}>
+                        {interactive && (
+                            <Window url="shivammer.me" lights="grey" className="component-library-window">
+                                <LiveCatalogPreview slug={slug} title={title} poster={poster} />
+                            </Window>
+                        )}
+                        {interactive ? (
+                            <Link href={componentPath(slug)} className="component-library-card-content rounded-b-[14px]" aria-label={`${title} documentation`}>
+                                <div>
+                                    <span className="component-library-category">{category}</span>
+                                    <Heading>{title}</Heading>
+                                    <p>{description}</p>
+                                </div>
+                                <ArrowUpRight size={18} aria-hidden="true" />
+                            </Link>
+                        ) : (
                         <Link href={componentPath(slug)} className="component-library-card" aria-label={title}>
                             <Window url="shivammer.me" lights="grey" className="component-library-window" aria-hidden="true">
                                 <ComponentCardPreview slug={slug} poster={poster} />
@@ -23,6 +39,7 @@ export default function ComponentCards({ entries, heading: Heading = 'h2', showU
                                 <ArrowUpRight size={18} aria-hidden="true" />
                             </div>
                         </Link>
+                        )}
                     </li>
                 ))}
             </ul>

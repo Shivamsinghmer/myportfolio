@@ -4,47 +4,42 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Volume2, Zap } from 'lucide-react';
 import PixelCurtain from '@/components/ui/pixel-curtain/PixelCurtain';
+import ComponentPoster from './ComponentPoster';
 
 export default function ComponentCardPreview({ slug, poster }) {
     const preview = useRef(null);
-    const [isNearViewport, setIsNearViewport] = useState(false);
-    const [play, setPlay] = useState(0);
+    const [playing, setPlaying] = useState(false);
     const [profileState, setProfileState] = useState(0);
 
     useEffect(() => {
         const element = preview.current;
-        if (!element) return;
-
+        if (!element || !['pixel-curtain', 'profile-switcher'].includes(slug)) return;
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (motion.matches) return;
+        let timer;
         const observer = new IntersectionObserver(([entry]) => {
-            setIsNearViewport(entry.isIntersecting);
-        }, { rootMargin: '120px' });
+            if (!entry.isIntersecting || motion.matches) return;
+            observer.disconnect();
+            if (slug === 'pixel-curtain') setPlaying(true);
+            else timer = window.setTimeout(() => setProfileState(1), 800);
+        }, { threshold: 0.5 });
 
         observer.observe(element);
-        return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-        if (!isNearViewport || slug !== 'pixel-curtain') return;
-
-        const interval = window.setInterval(() => {
-            setPlay((current) => current + 1);
-        }, 5000);
-
-        return () => window.clearInterval(interval);
-    }, [isNearViewport, slug]);
-
-    useEffect(() => {
-        if (!isNearViewport || slug !== 'profile-switcher') return;
-
-        const interval = window.setInterval(() => {
-            setProfileState((current) => (current + 1) % 2);
-        }, 5000);
-
-        return () => window.clearInterval(interval);
-    }, [isNearViewport, slug]);
+        return () => {
+            observer.disconnect();
+            window.clearTimeout(timer);
+        };
+    }, [slug]);
 
     return (
-        <div ref={preview} className="component-library-card-preview" data-preview={slug}>
+        <div
+            ref={preview}
+            className="component-library-card-preview"
+            data-preview={slug}
+            onAnimationEnd={(event) => {
+                if (event.animationName === 'pc-clear') setPlaying(false);
+            }}
+        >
             {slug === 'profile-switcher' ? (
                 <div className="flex items-center gap-3" aria-hidden="true">
                     <div className="component-library-profile-portrait">
@@ -71,11 +66,10 @@ export default function ComponentCardPreview({ slug, poster }) {
                     </div>
                 </div>
             ) : (
-                <span>{poster}</span>
+                <ComponentPoster slug={slug} poster={poster} />
             )}
-            {isNearViewport && slug === 'pixel-curtain' && (
+            {playing && slug === 'pixel-curtain' && (
                 <PixelCurtain
-                    key={play}
                     contained
                     className="component-library-card-curtain"
                     duration={850}

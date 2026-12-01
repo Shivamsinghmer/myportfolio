@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { cn } from "../../../lib/utils";
-import { scrollToSection } from "../../../components/ui/SmoothScroll";
+import { scrollToSection } from "@/lib/scroll-to-section";
 
 export type RailItem = {
   id: string;

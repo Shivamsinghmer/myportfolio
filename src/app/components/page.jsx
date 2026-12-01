@@ -28,7 +28,7 @@ export default function ComponentsPage() {
                     <AboutMascots side="right" />
                 </div>
             </header>
-            <ComponentCards entries={componentCatalog} showUpcoming />
+            <ComponentCards entries={componentCatalog} showUpcoming interactive />
         </main>
     );
 }

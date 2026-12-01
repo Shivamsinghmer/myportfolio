@@ -17,8 +17,38 @@ import {
     useContext,
     useMemo,
 } from "react";
+import { createPortal } from "react-dom";
 
-import { cn } from "../../lib/utils";
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+const cn = (...values) => twMerge(clsx(values));
+
+export const ContributionTooltip = ({ activity, position }) => {
+    if (!activity || !position) return null;
+
+    return createPortal(
+        <div
+            role="tooltip"
+            className="pointer-events-none fixed z-99999"
+            style={{
+                left: position.x,
+                top: position.y,
+                transform: "translate(-50%, calc(-100% - 10px))",
+            }}
+        >
+            <div className="flex flex-col items-center whitespace-nowrap rounded-md border border-white/10 bg-zinc-950 px-3 py-2 text-white shadow-xl">
+                <span className="text-xs font-semibold">
+                    {activity.count} {activity.count === 1 ? "contribution" : "contributions"}
+                </span>
+                <time dateTime={activity.date} className="mt-0.5 text-[10px] text-zinc-400">
+                    {activity.date}
+                </time>
+            </div>
+        </div>,
+        document.body
+    );
+};
 
 const DEFAULT_MONTH_LABELS = [
     "Jan",

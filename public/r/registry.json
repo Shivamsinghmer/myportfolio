@@ -21,12 +21,170 @@
       "type": "registry:component",
       "title": "Profile Switcher",
       "description": "Switch between portraits with a reduced-motion-friendly glitch and optional audio.",
-      "dependencies": ["framer-motion", "lucide-react"],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
       "files": [
         {
           "path": "src/components/ui/profile-switcher/ProfileSwitcher.jsx",
           "type": "registry:ui",
           "target": "@ui/profile-switcher/ProfileSwitcher.jsx"
+        }
+      ]
+    },
+    {
+      "name": "project-card",
+      "type": "registry:component",
+      "title": "Project card",
+      "description": "A project screenshot framed in browser chrome, with a hover backdrop, links, and technology tags.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/ProjectShowcaseCard.jsx",
+          "type": "registry:ui",
+          "target": "@ui/ProjectShowcaseCard.jsx"
+        },
+        {
+          "path": "src/components/ui/rim-button.jsx",
+          "type": "registry:ui",
+          "target": "@ui/rim-button.jsx"
+        }
+      ]
+    },
+    {
+      "name": "magnetic-dock",
+      "type": "registry:component",
+      "title": "Magnetic dock",
+      "description": "A dock with pointer magnification, focus labels, and a moving active indicator.",
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/magnetic-dock.tsx",
+          "type": "registry:ui",
+          "target": "@ui/magnetic-dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timeline-dropdown",
+      "type": "registry:component",
+      "title": "Timeline dropdown",
+      "description": "An experience timeline with expandable entries, dates, and skill badges.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/TimelineAccordion.jsx",
+          "type": "registry:ui",
+          "target": "@ui/TimelineAccordion.jsx"
+        }
+      ]
+    },
+    {
+      "name": "dither-background",
+      "type": "registry:component",
+      "title": "Dither background",
+      "description": "A dithered canvas wave with a pointer response and configurable pixel size.",
+      "files": [
+        {
+          "path": "src/vendor/akoder/components/landing/hero-fluid-dither.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-fluid-dither.tsx"
+        },
+        {
+          "path": "src/vendor/akoder/LICENSE",
+          "type": "registry:file",
+          "target": "@ui/akoder-LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "github-stats",
+      "type": "registry:component",
+      "title": "GitHub stats",
+      "description": "A contribution heatmap with totals, a color scale, and per-day counts.",
+      "dependencies": [
+        "date-fns",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/GitHubStats.jsx",
+          "type": "registry:ui",
+          "target": "@ui/GitHubStats.jsx"
+        },
+        {
+          "path": "src/components/ui/ContributionGraph.jsx",
+          "type": "registry:ui",
+          "target": "@ui/ContributionGraph.jsx"
+        }
+      ]
+    },
+    {
+      "name": "dither-globe",
+      "type": "registry:component",
+      "title": "Dither globe",
+      "description": "A rotating dithered Earth with an orbiting satellite and a reduced motion pose.",
+      "files": [
+        {
+          "path": "src/vendor/akoder/components/landing/footer-earth.tsx",
+          "type": "registry:ui",
+          "target": "@ui/footer-earth.tsx"
+        },
+        {
+          "path": "src/vendor/akoder/components/landing/footer-earth-land.json",
+          "type": "registry:file",
+          "target": "@ui/footer-earth-land.json"
+        },
+        {
+          "path": "src/vendor/akoder/LICENSE",
+          "type": "registry:file",
+          "target": "@ui/akoder-LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "hover-button",
+      "type": "registry:component",
+      "title": "Hover preview button",
+      "description": "A link button that reveals a screenshot on hover or keyboard focus.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/HoverPreviewButton.jsx",
+          "type": "registry:ui",
+          "target": "@ui/HoverPreviewButton.jsx"
+        },
+        {
+          "path": "src/components/ui/rim-button.jsx",
+          "type": "registry:ui",
+          "target": "@ui/rim-button.jsx"
+        }
+      ]
+    },
+    {
+      "name": "rim-button",
+      "type": "registry:component",
+      "title": "Rim button",
+      "description": "A metallic rim button with blue and white finishes and an optional animated arrow.",
+      "files": [
+        {
+          "path": "src/components/ui/rim-button.jsx",
+          "type": "registry:ui",
+          "target": "@ui/rim-button.jsx"
         }
       ]
     }

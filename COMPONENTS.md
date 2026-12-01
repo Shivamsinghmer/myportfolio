@@ -12,6 +12,14 @@ The detail page places its section navigation in the right gutter on wide screen
 4. If the component is installable, add its `registryItem` to the catalog and its source path to `registry.json`. Run `npm run build:registry` and commit the matching `public/r/` output.
 5. Verify the index, detail route, mobile width, reduced motion, the copy button, and a clean shadcn installation.
 
+## Portfolio patterns
+
+The catalog also includes Project Card, Magnetic Dock, Timeline Dropdown, Dither Background, GitHub Stats, Dither Globe, Hover Preview Button, and Rim Button. Each detail page provides a preview, its source files, prop notes, and the install command. New demos belong in `LibraryShowcase.jsx`, with catalog copy in `additional-components.js` and install files in `registry.json`.
+
+The GitHub Stats preview uses sample data. Installed cards and hover buttons accept local image URLs, and GitHub Stats accepts data fetched by the consumer. Dither Globe ships its land data with the component. The dither entries include their upstream license.
+
+Add example images, audio, data, or attribution files to the download manifest in `src/features/components/downloads.js`. Detail pages list those files in Downloads and serve them with stable filenames. Match the paths in the usage example to the downloaded filenames and explain where to place them.
+
 ## Pixel Curtain
 
 The same `PixelCurtain.jsx` powers the site entrance and the published registry item. Its props are `contained`, `speed`, `duration`, `pixelSize`, and `trailDuration`. The detail preview uses compact BeUI bubble sliders for the numeric props. Their tick audio follows the portfolio sound setting. Replay remounts the component so every adjustment can be inspected.

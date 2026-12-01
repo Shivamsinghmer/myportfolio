@@ -10,7 +10,7 @@ import { PortfolioSticker } from '../../../vendor/akoder/components/shared/portf
 import { MagneticDock } from '../../ui/magnetic-dock';
 import { useSensoryUI } from '../../ui/sensory-ui/config/provider';
 import Logo from '../../ui/Logo';
-import { scrollToSection } from '../../ui/SmoothScroll';
+import { scrollToSection } from '@/lib/scroll-to-section';
 
 const sections = [
     { id: 'experience', label: 'Experience', sticker: 'nav-home' },

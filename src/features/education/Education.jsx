@@ -3,7 +3,7 @@
 import { motion } from 'motion/react';
 import { useCurtainReady } from '../../components/layout/CurtainReady';
 import { AboutMascots } from '../../vendor/akoder/components/landing/about-mascots';
-import TimelineAccordion from '../../components/ui/TimelineAccordion';
+import TimelineAccordion from '../../components/ui/PortfolioTimeline';
 import { studies } from '@/data/education';
 
 const entries = studies.map(({ school, course, ...details }) => ({

@@ -1242,86 +1242,31 @@ body, :root.dark body { background: var(--background); }
 }
 
 /* Rim buttons */
-.dh-rim-button {
-    --dh-rim-button-colour: var(--dh-accent, #2f66e0);
-    --dh-rim: linear-gradient(160deg in oklab, #fff 0%, #b7b9c1 26%, #f7f7f9 48%, #9a9ca5 72%, #e3e4e8 100%);
-    @apply inline-flex items-center justify-center;
-    gap: 0.5em;
-    min-height: 2.9em;
-    padding: 0 1.15em;
-    border: 1.5px solid transparent;
-    border-radius: 0.8em;
-    background: #2f66e0;
-    background:
-        linear-gradient(in oklab, color-mix(in oklab, var(--dh-rim-button-colour), #fff 18%), color-mix(in oklab, var(--dh-rim-button-colour), #000 24%)) padding-box,
-        var(--dh-rim) border-box;
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.35),
-        inset 0 -1px 0 rgb(0 0 0 / 0.18),
-        0 1px 2px rgb(0 0 0 / 0.12),
-        0 0.7em 1.5em -0.7em color-mix(in srgb, var(--dh-rim-button-colour) 70%, #000);
-    color: var(--dh-on-accent, #fff);
-    font-family: inherit;
-    font-size: 0.875em;
-    font-weight: 550;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    @apply whitespace-nowrap cursor-pointer;
-    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), filter 150ms cubic-bezier(0.23, 1, 0.32, 1);
+.dh-rim-button.contact-primary,
+.dh-rim-button.contact-secondary {
+    min-height: 44px;
 }
 
-.dh-rim-button svg {
-    @apply flex-none;
-    width: 1em;
-    height: 1em;
+.contact-secondary[data-copy-email] {
+    min-width: 80px;
 }
 
-.dh-rim-button__arrow {
-    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.dh-rim-button--white {
-    background: #f6f6f7;
-    background: linear-gradient(#fff, #f6f6f7) padding-box, var(--dh-rim) border-box;
-    box-shadow:
-        inset 0 1px 0 #fff,
-        inset 0 -1px 0 rgb(0 0 0 / 0.04),
-        0 1px 2px rgb(0 0 0 / 0.12),
-        0 0.7em 1.5em -0.7em rgb(4 12 48 / 0.5);
-    color: #151515;
-    font-weight: 500;
-}
-
-.dh-rim-button--icon {
-    min-width: 2.9em;
-    padding-inline: 0.55em;
-}
-
-.dh-rim-button:active:not(:disabled) {
-    transform: scale(0.97);
-}
-
-.dh-rim-button:focus-visible {
-    outline: 2px solid var(--dh-faint, #8a8a8a);
-    outline-offset: 3px;
-}
-
-.dh-rim-button:disabled {
-    opacity: 0.55;
-    @apply cursor-default;
+.dh-rim-button.contact-secondary {
+    border: 1px solid var(--frame-line);
+    border-radius: 9px;
+    padding-inline: 9px;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 13px;
+    box-shadow: none;
 }
 
 @media (hover: hover) {
-    .dh-rim-button:hover:not(:disabled) { filter: brightness(1.07); }
-    .dh-rim-button--white:hover:not(:disabled) { filter: brightness(0.98); }
-    .dh-rim-button:hover:not(:disabled) .dh-rim-button__arrow { transform: translateX(2px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .dh-rim-button,
-    .dh-rim-button__arrow { transition: none; }
-    .dh-rim-button:active:not(:disabled),
-    .dh-rim-button:hover:not(:disabled) .dh-rim-button__arrow { transform: none; }
+    .dh-rim-button.contact-secondary:hover {
+        background: var(--muted);
+        border-color: var(--muted-foreground);
+        filter: none;
+    }
 }
 
 /* Project previews */
@@ -2678,34 +2623,6 @@ body, :root.dark body { background: var(--background); }
     opacity: 1;
     animation: none;
   }
-}
-
-/* Lenis scroll states */
-html.lenis,
-html.lenis body {
-  @apply h-auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  @apply overflow-clip;
-}
-
-.lenis [data-lenis-prevent],
-.lenis [data-lenis-prevent-wheel],
-.lenis [data-lenis-prevent-touch],
-.lenis [data-lenis-prevent-vertical],
-.lenis [data-lenis-prevent-horizontal] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-smooth iframe {
-  @apply pointer-events-none;
-}
-
-.lenis.lenis-autoToggle {
-  transition-property: overflow;
-  transition-duration: 1ms;
-  transition-behavior: allow-discrete;
 }
 
 @utility scrollbar-hide {

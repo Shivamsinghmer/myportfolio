@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, FileCode2 } from 'lucide-react';
+import { ChevronRight, Download, FileCode2 } from 'lucide-react';
 import PixelCurtainPreview from '@/features/components/PixelCurtainPreview';
 import ProfileSwitcherPreview from '@/features/components/ProfileSwitcherPreview';
+import LibraryShowcase from '@/features/components/LibraryShowcase';
+import { componentDownloads } from '@/features/components/downloads';
+import registry from '../../../../registry.json';
 import { CodeBlock } from '@/components/ui/code-block';
 import { componentCatalog, componentPath } from '@/features/components/catalog';
 import { pageMetadata, siteName, siteOrigin } from '@/lib/site-metadata';
@@ -40,14 +43,18 @@ export default async function ComponentPage({ params }) {
     const entry = componentCatalog.find((item) => item.slug === slug);
     if (!entry) notFound();
 
-    const Preview = previews[slug];
-    const sources = entry.sourceFiles.map((name) => ({
-        name,
-        code: readFileSync(join(process.cwd(), 'src/components/ui', entry.sourceDirectory, name), 'utf8'),
+    const Preview = previews[slug] ?? LibraryShowcase;
+    const downloads = componentDownloads[slug] ?? [];
+    const files = registry.items.find(({ name }) => name === entry.registryItem)?.files
+        ?? entry.sourceFiles.map((name) => ({ path: `src/components/ui/${entry.sourceDirectory}/${name}` }));
+    const sources = files.filter(({ path }) => !path.endsWith('/LICENSE')).map(({ path }) => ({
+        name: path.split('/').at(-1),
+        code: readFileSync(join(process.cwd(), 'src', path.slice('src/'.length)), 'utf8'),
     }));
     const sections = [
         { id: 'playground', label: 'Preview & code' },
         { id: 'installation', label: 'Installation' },
+        ...(downloads.length ? [{ id: 'downloads', label: 'Downloads' }] : []),
         { id: 'usage', label: 'Usage' },
         ...(entry.props?.length ? [{ id: 'props', label: 'Props' }] : []),
     ];
@@ -65,7 +72,7 @@ export default async function ComponentPage({ params }) {
             </header>
             <div className="component-detail-layout">
                 <div className="component-detail-body">
-                    <Preview sources={sources} />
+                    <Preview slug={slug} sources={sources} />
 
                     <section id="installation" className="component-detail-docs" aria-labelledby="installation-title">
                         <h2 id="installation-title">Installation</h2>
@@ -85,11 +92,30 @@ export default async function ComponentPage({ params }) {
                         )}
                         <p>Open the Code tab and copy the source into your React 19 project with Tailwind CSS v4.</p>
                         <ul className="component-detail-install-files">
-                            {entry.sourceFiles.map((name) => (
+                            {sources.map(({ name }) => (
                                 <li key={name}><FileCode2 size={16} aria-hidden="true" /> <code>{name}</code></li>
                             ))}
                         </ul>
                     </section>
+
+                    {downloads.length > 0 && (
+                        <section id="downloads" className="component-detail-docs" aria-labelledby="downloads-title">
+                            <h2 id="downloads-title">Downloads</h2>
+                            <ul className="mt-3 grid gap-2">
+                                {downloads.map(({ name, label }) => (
+                                    <li key={name}>
+                                        <a download={name} href={`${componentPath(slug)}/downloads/${name}`} className="flex min-w-0 items-center gap-3 rounded-lg border border-(--frame-line) px-3 py-2.5 text-sm text-foreground hover:bg-muted/60">
+                                            <span className="grid min-w-0 flex-1 gap-0.5">
+                                                <span>{label}</span>
+                                                <code className="break-all text-xs text-muted-foreground">{name}</code>
+                                            </span>
+                                            <Download size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     <section id="usage" className="component-detail-docs" aria-labelledby="usage-title">
                         <h2 id="usage-title">Usage</h2>

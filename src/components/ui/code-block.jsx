@@ -1,13 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-light';
-import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash';
-import jsx from 'react-syntax-highlighter/dist/esm/languages/prism/jsx';
 import CopyButton from './CopyButton';
 
-SyntaxHighlighter.registerLanguage('bash', bash);
-SyntaxHighlighter.registerLanguage('jsx', jsx);
+const codeClass = 'max-h-[295px] overflow-auto px-4 py-3 text-xs/[1.65] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a8caff] sm:max-h-[340px]';
 
 // Adapted from https://ui.aceternity.com/components/code-block.
 export function CodeBlock({
@@ -24,11 +20,30 @@ export function CodeBlock({
     const [feedback, setFeedback] = useState('');
     const request = useRef(0);
     const reset = useRef(undefined);
+    const codeRegion = useRef(null);
+    const [Highlighter, setHighlighter] = useState(null);
     const hasTabs = Boolean(tabs?.length);
     const active = hasTabs ? tabs[activeTab] : { name: filename, code };
     const copied = feedback === 'Copied';
 
     useEffect(() => () => clearTimeout(reset.current), []);
+    useEffect(() => {
+        let disposed = false;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            import('./code-highlight').then(({ default: highlight }) => {
+                if (!disposed) setHighlighter(() => highlight);
+            }).catch(() => {
+                // The plain code and clipboard are usable if the chunk cannot load.
+            });
+        }, { rootMargin: '160px 0px' });
+        observer.observe(codeRegion.current);
+        return () => {
+            disposed = true;
+            observer.disconnect();
+        };
+    }, []);
 
     function selectFile(index) {
         if (index === activeTab) return;
@@ -74,21 +89,25 @@ export function CodeBlock({
                 <CopyButton copied={copied} onClick={copyCode} label={copyLabel || `Copy ${active.name}`} />
             </div>
             <div className={copied || !feedback ? 'sr-only' : 'px-4 pt-2 text-xs text-amber-200'} role="status">{feedback}</div>
-            <SyntaxHighlighter
-                key={active.name}
-                language={active.language || language}
-                useInlineStyles={false}
-                showLineNumbers={showLineNumbers}
-                wrapLines
-                lineProps={(line) => ({
-                    className: (active.highlightLines || highlightLines).includes(line) ? 'block bg-white/8' : 'block',
-                })}
-                tabIndex={0}
-                aria-label={active.name}
-                className="max-h-[295px] overflow-auto px-4 py-3 text-xs/[1.65] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a8caff] sm:max-h-[340px] [&_.react-syntax-highlighter-line-number]:select-none [&_.react-syntax-highlighter-line-number]:text-slate-500 [&_.token.boolean]:text-amber-300 [&_.token.comment]:text-slate-400 [&_.token.function]:text-sky-300 [&_.token.keyword]:text-violet-300 [&_.token.number]:text-amber-300 [&_.token.punctuation]:text-slate-400 [&_.token.string]:text-emerald-300 [&_.token.tag]:text-rose-300"
-            >
-                {active.code}
-            </SyntaxHighlighter>
+            <div ref={codeRegion}>
+                {Highlighter ? <Highlighter
+                    key={active.name}
+                    language={active.language || language}
+                    useInlineStyles={false}
+                    showLineNumbers={showLineNumbers}
+                    wrapLines
+                    lineProps={(line) => ({
+                        className: (active.highlightLines || highlightLines).includes(line) ? 'block bg-white/8' : 'block',
+                    })}
+                    tabIndex={0}
+                    aria-label={active.name}
+                    className={`${codeClass} [&_.react-syntax-highlighter-line-number]:select-none [&_.react-syntax-highlighter-line-number]:text-slate-500 [&_.token.boolean]:text-amber-300 [&_.token.comment]:text-slate-400 [&_.token.function]:text-sky-300 [&_.token.keyword]:text-violet-300 [&_.token.number]:text-amber-300 [&_.token.punctuation]:text-slate-400 [&_.token.string]:text-emerald-300 [&_.token.tag]:text-rose-300`}
+                >
+                    {active.code}
+                </Highlighter> : (
+                    <pre tabIndex={0} aria-label={active.name} className={codeClass}><code>{active.code}</code></pre>
+                )}
+            </div>
         </div>
     );
 }
