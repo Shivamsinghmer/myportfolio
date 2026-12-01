@@ -6,34 +6,46 @@ import ComponentCardPreview from './ComponentCardPreview';
 
 export default function ComponentCards({ entries, heading: Heading = 'h2', showUpcoming = false }) {
     return (
-        <ul className="component-library-cards">
-            {entries.map(({ slug, title, category, description, poster }) => (
-                <li key={slug}>
-                    <Link href={componentPath(slug)} className="component-library-card" aria-label={title}>
-                        <Window url="shivammer.me" lights="grey" className="component-library-window" aria-hidden="true">
-                            <ComponentCardPreview slug={slug} poster={poster} />
-                        </Window>
-                        <div className="component-library-card-content">
-                            <div>
-                                <span className="component-library-category">{category}</span>
-                                <Heading>{title}</Heading>
-                                <p>{description}</p>
+        <>
+            <ul className="component-library-cards">
+                {entries.map(({ slug, title, category, description, poster }) => (
+                    <li key={slug}>
+                        <Link href={componentPath(slug)} className="component-library-card" aria-label={title}>
+                            <Window url="shivammer.me" lights="grey" className="component-library-window" aria-hidden="true">
+                                <ComponentCardPreview slug={slug} poster={poster} />
+                            </Window>
+                            <div className="component-library-card-content">
+                                <div>
+                                    <span className="component-library-category">{category}</span>
+                                    <Heading>{title}</Heading>
+                                    <p>{description}</p>
+                                </div>
+                                <ArrowUpRight size={18} aria-hidden="true" />
                             </div>
-                            <ArrowUpRight size={18} aria-hidden="true" />
-                        </div>
-                    </Link>
-                </li>
-            ))}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
             {showUpcoming && (
-                <li className="flex min-h-64 flex-col justify-between overflow-hidden rounded-[14px] border border-dashed border-(--frame-line) bg-muted/20 p-5 text-foreground">
-                    <span className="text-xs font-medium uppercase tracking-[.16em] text-muted-foreground">In the works</span>
-                    <div className="space-y-2">
-                        <span aria-hidden="true" className="font-instrument text-5xl italic text-muted-foreground">✳</span>
-                        <Heading className="font-instrument text-3xl italic">More to come.</Heading>
-                        <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">More interactions are on the way. Check back soon.</p>
+                <section className="mt-7 grid overflow-hidden rounded-[14px] border border-(--frame-line) bg-muted/30 sm:mt-9 sm:grid-cols-[1fr_1fr]" aria-label="Upcoming components">
+                    <div className="self-center px-5 py-6 sm:px-7">
+                        <Heading className="font-instrument text-[2.125rem] leading-none tracking-tight">More to come.</Heading>
+                        <p className="mt-2 max-w-56 text-sm leading-relaxed text-muted-foreground">New demos and source code will appear here as they’re ready.</p>
                     </div>
-                </li>
+                    <div aria-hidden="true" className="relative h-25 min-w-0 overflow-hidden [mask-image:linear-gradient(black_62%,transparent)] sm:h-full sm:min-h-36">
+                        <Window title="Drafts" lights="grey" className="component-library-window absolute top-0 right-5 left-5 [--ss-text-strong:#e2e5ed] sm:top-5 sm:-right-5 sm:left-0">
+                            <div className="grid gap-2 bg-[#15161c] p-3">
+                                {['w-2/3', 'w-1/2', 'w-3/5'].map((width, index) => (
+                                    <div key={width} className="flex items-center gap-2.5 rounded-md border border-white/8 bg-white/4 px-2.5 py-2">
+                                        <span className={`size-2 shrink-0 rounded-sm ${index === 0 ? 'bg-[#d2a3be]' : 'bg-white/20'}`} />
+                                        <span className={`h-1.5 rounded-full bg-white/20 ${width}`} />
+                                    </div>
+                                ))}
+                            </div>
+                        </Window>
+                    </div>
+                </section>
             )}
-        </ul>
+        </>
     );
 }

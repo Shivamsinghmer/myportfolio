@@ -19,3 +19,7 @@ The same `PixelCurtain.jsx` powers the site entrance and the published registry 
 `speed` scales the entrance timings. `duration` sets panel travel time in milliseconds before speed is applied. `pixelSize` takes a positive number of pixels and defaults to responsive sizing. `trailDuration` sets the trailing fade time in milliseconds. Invalid numeric values use the defaults. Reduced-motion visitors skip the curtain.
 
 The public install command is `npx shadcn@latest add https://www.shivammer.me/r/pixel-curtain.json`. The registry serves one JSX file and adds no component stylesheet.
+
+## Profile Switcher
+
+The install command is `npx shadcn@latest add https://www.shivammer.me/r/profile-switcher.json`. The registry installs one JSX file and declares its Motion and Lucide dependencies. Pass your own `portraits` and optional `soundSrc`. The portfolio uses `PortfolioProfileSwitcher` to supply its own portraits and share the site sound setting.

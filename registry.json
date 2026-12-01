@@ -15,6 +15,20 @@
           "target": "@ui/pixel-curtain/PixelCurtain.jsx"
         }
       ]
+    },
+    {
+      "name": "profile-switcher",
+      "type": "registry:component",
+      "title": "Profile Switcher",
+      "description": "Switch between portraits with a reduced-motion-friendly glitch and optional audio.",
+      "dependencies": ["framer-motion", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/ui/profile-switcher/ProfileSwitcher.jsx",
+          "type": "registry:ui",
+          "target": "@ui/profile-switcher/ProfileSwitcher.jsx"
+        }
+      ]
     }
   ]
 }

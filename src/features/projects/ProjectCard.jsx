@@ -82,7 +82,7 @@ const ProjectCard = ({ project, index = 0 }) => {
 
                 {/* Expanding Tech Stack - Overlapping Design */}
                 <div className="flex items-center mt-3 pl-2">
-                    <div className="flex flex-wrap gap-y-1 -space-x-2 transition-all duration-300 sm:hover:space-x-1">
+                    <div className="flex flex-nowrap -space-x-2">
                         {stackItems.map((tech, i) => (
                             <TechCircle key={i} tech={tech} index={i} total={stackItems.length} />
                         ))}
@@ -110,7 +110,7 @@ const TechCircle = ({ tech, index, total }) => {
     }
 
     return (
-        <div className="group/tech relative flex items-center justify-center w-9 h-9 rounded-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:z-20 transition-all duration-300 hover:scale-110 cursor-help shadow-xs">
+        <div className="group/tech relative flex size-9 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 shadow-xs transition-all duration-300 hover:z-20 hover:scale-110 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600 cursor-help">
             {tech.icon ? (
                 <>
                     <img

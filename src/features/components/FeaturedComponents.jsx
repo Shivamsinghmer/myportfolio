@@ -17,7 +17,7 @@ export default function FeaturedComponents() {
                     </div>
                     <AboutMascots side="left" />
                 </header>
-                <ComponentCards entries={featured} heading="h3" showUpcoming />
+                <ComponentCards entries={featured} heading="h3" />
                 <div className="component-library-featured-action">
                     <RimLink href="/components" withArrow>Browse components</RimLink>
                 </div>

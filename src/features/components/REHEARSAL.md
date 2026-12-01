@@ -10,3 +10,7 @@ The Stageshow `loading` example informed the stable browser chrome and the visib
 - The detail page groups the live demo and source in one playground. Desktop and phone checks covered keyboard tab selection and focus, source selection across tab changes, a complete replay, and the installation, usage, and props sections.
 
 The preview uses a manual CSS replay. Verification used the host audit and direct browser frame checks. Physical iOS and Android devices were outside the rehearsal.
+
+## Upcoming components teaser
+
+The Stageshow `fade-crop` example informed the Drafts window. The heading and description sit beside it on desktop and above it on phones. Chrome captures at 1,280 and 390 pixels checked the crop and page width. The light theme capture surfaced a title contrast issue, addressed with the same light ink used by the dark window chrome.

@@ -13,6 +13,11 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
   const { playSound } = useSensoryUI();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (!entranceReady || reduceMotion || paused || !inView || roles.length < 2) return;
@@ -38,7 +43,7 @@ export function RoleLine({ primary, roles, entranceReady }: { primary: string; r
             aria-label="Pause rotating titles"
             aria-pressed={paused}
             title={paused ? "Resume rotating titles" : "Pause rotating titles"}
-            disabled={Boolean(reduceMotion) || roles.length < 2}
+            disabled={(hydrated && Boolean(reduceMotion)) || roles.length < 2}
             onClick={() => {
               void playSound("interaction.toggle");
               setPaused((current) => !current);

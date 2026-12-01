@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, FileCode2 } from 'lucide-react';
 import PixelCurtainPreview from '@/features/components/PixelCurtainPreview';
+import ProfileSwitcherPreview from '@/features/components/ProfileSwitcherPreview';
 import { CodeBlock } from '@/components/ui/code-block';
 import { componentCatalog, componentPath } from '@/features/components/catalog';
 import { pageMetadata, siteName, siteOrigin } from '@/lib/site-metadata';
 
-const previews = { 'pixel-curtain': PixelCurtainPreview };
+const previews = {
+    'pixel-curtain': PixelCurtainPreview,
+    'profile-switcher': ProfileSwitcherPreview,
+};
 
 export const dynamicParams = false;
 

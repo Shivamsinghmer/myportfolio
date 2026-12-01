@@ -30,7 +30,7 @@ export default function TimelineAccordion({ entries }) {
                         data-timeline-row=""
                         data-open={open}
                         className="group/row relative min-w-0 rounded-[14px] transition-colors duration-[160ms] ease-out before:pointer-events-none before:absolute before:top-[25px] before:-left-[17px] before:size-[9px] before:rounded-full before:bg-muted-foreground before:opacity-45 before:transition-[opacity,background-color] before:duration-[160ms] before:ease-out hover:bg-muted data-[open=true]:bg-muted data-[open=true]:before:bg-foreground data-[open=true]:before:opacity-100 sm:before:-left-[29px] motion-reduce:transition-none motion-reduce:before:transition-none"
-                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        initial={{ opacity: 0, y: 8 }}
                         whileInView={entranceReady ? { opacity: 1, y: 0 } : undefined}
                         transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : index * 0.05, ease: [0.22, 1, 0.36, 1] }}
                         viewport={{ once: true, amount: 0.15 }}

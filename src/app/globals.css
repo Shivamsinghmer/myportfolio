@@ -1450,7 +1450,10 @@ body, :root.dark body { background: var(--background); }
 
 .component-library-featured-header p { max-width: 580px; margin-top: 8px; color: var(--muted-foreground); font-size: .9rem; line-height: 1.65; }
 .component-library-featured .component-library-featured-header { margin-bottom: 22px; }
-.component-library-featured-action { margin-top: 22px; }
+.component-library-featured-action {
+  @apply flex justify-center;
+  margin-top: 22px;
+}
 
 .component-library-cards {
   @apply grid;
@@ -1514,6 +1517,37 @@ body, :root.dark body { background: var(--background); }
   content: '';
 }
 
+.component-library-profile-portrait {
+  @apply relative flex-none overflow-hidden;
+  width: 58px;
+  aspect-ratio: 1;
+  border: 2px solid rgb(255 255 255 / 80%);
+  border-radius: 50%;
+  box-shadow: 0 8px 16px -10px rgb(0 0 0 / 80%);
+}
+
+.component-library-profile-portrait-image {
+  @apply object-cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 360ms ease, transform 500ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.component-library-profile-portrait-image[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.component-library-profile-message {
+  @apply relative;
+  padding: 6px 10px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 40%);
+  color: #fff;
+  font-size: 10px;
+}
+
 @media (hover: hover) {
   .component-library-card:hover {
     border-color: var(--muted-foreground);
@@ -1572,6 +1606,10 @@ body, :root.dark body { background: var(--background); }
 @media (max-width: 520px) {
   .component-library-cards { grid-template-columns: minmax(0, 1fr); }
   .component-library-title img { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .component-library-profile-portrait-image { transition: none; }
 }
 
 /* Component documentation */
@@ -1661,6 +1699,7 @@ body, :root.dark body { background: var(--background); }
   background: radial-gradient(circle, #bca0b7 1px, transparent 1.4px) center / 8px 8px;
   mask-image: radial-gradient(ellipse at 50% 110%, black, transparent 73%);
   opacity: .33;
+  pointer-events: none;
   content: '';
 }
 
@@ -1834,6 +1873,10 @@ body, :root.dark body { background: var(--background); }
   margin: -28px 24px 16px;
 }
 
+.profile-switcher-demo .profile-banner-profile {
+  width: 88px;
+}
+
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   #hero[data-entrance-ready="false"] :is(.profile-banner-banner-logo, .profile-banner-profile-row) {
     @apply invisible;
@@ -1853,120 +1896,6 @@ body, :root.dark body { background: var(--background); }
 @keyframes banner-enter {
   from { opacity: 0; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
-}
-
-.profile-banner-profile {
-  @apply relative isolate flex-none;
-  width: 76px;
-  @apply aspect-square;
-  border: 3px solid var(--background);
-  border-radius: 50%;
-  box-shadow: 0 2px 14px rgb(0 0 0 / 35%);
-}
-
-.profile-banner-portrait-crop {
-  @apply absolute inset-0 overflow-hidden isolate;
-  border-radius: inherit;
-  background: var(--background);
-}
-
-.profile-banner-profile-image {
-  @apply object-cover;
-}
-
-.profile-banner-profile-image[data-active] {
-  opacity: 0;
-}
-
-.profile-banner-profile-image[data-active="true"] {
-  opacity: 1;
-}
-
-.profile-banner-glitch-layer {
-  @apply absolute inset-0 pointer-events-none overflow-hidden;
-  border-radius: inherit;
-  mix-blend-mode: screen;
-}
-
-.profile-banner-electric-rim {
-  @apply absolute inset-0 pointer-events-none;
-  border-radius: inherit;
-  border: 3px solid white;
-}
-
-.profile-banner-controls {
-  @apply flex items-center;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.profile-banner-control {
-  @apply inline-flex;
-  width: 40px;
-  height: 40px;
-  @apply items-center justify-center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--muted-foreground);
-  @apply cursor-pointer;
-  transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.profile-banner-control:hover {
-  transform: translateY(-1px);
-  color: var(--foreground);
-}
-
-.profile-banner-avatar-control {
-  @apply relative;
-}
-
-.profile-banner-avatar-message {
-  @apply absolute;
-  z-index: 1;
-  left: 0;
-  bottom: calc(100% + 8px);
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--background);
-  color: var(--foreground);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 14%);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
-  @apply whitespace-nowrap pointer-events-none;
-}
-
-.profile-banner-avatar-message::after {
-  @apply absolute;
-  left: 15px;
-  bottom: -4px;
-  width: 7px;
-  height: 7px;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-  transform: rotate(45deg);
-  content: "";
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .profile-banner-avatar-message > span {
-    @apply block;
-    animation: message-enter 200ms cubic-bezier(.22, 1, .36, 1) backwards;
-  }
-}
-
-@keyframes message-enter {
-  from { opacity: 0; translate: 0 3px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-.profile-banner-control[data-sound="true"] {
-  border-color: color-mix(in oklab, #38bdf8 55%, var(--border));
-  color: #38bdf8;
 }
 
 .profile-banner-hire {
@@ -2021,7 +1950,6 @@ body, :root.dark body { background: var(--background); }
   content: "";
 }
 
-.profile-banner-control:focus-visible,
 .profile-banner-hire:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -2036,9 +1964,6 @@ body, :root.dark body { background: var(--background); }
     margin-top: -36px;
   }
 
-  .profile-banner-profile {
-    width: 104px;
-  }
 }
 
 @media (min-width: 1180px) {
@@ -2062,10 +1987,6 @@ body, :root.dark body { background: var(--background); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-banner-glitch-layer,
-  .profile-banner-electric-rim { @apply hidden; }
-
-  .profile-banner-control,
   .profile-banner-hire,
   .profile-banner-hire-label { transition: none; }
 }
