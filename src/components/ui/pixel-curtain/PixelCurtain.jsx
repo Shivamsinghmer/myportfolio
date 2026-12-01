@@ -131,6 +131,7 @@ export default function PixelCurtain({
     duration = 920,
     pixelSize,
     trailDuration = 400,
+    className = '',
 } = {}) {
     const pace = Number.isFinite(speed) && speed > 0 ? speed : 1;
     const travel = Number.isFinite(duration) && duration > 0 ? duration : 920;
@@ -149,7 +150,7 @@ export default function PixelCurtain({
         <>
             <style href="pixel-curtain-motion" precedence="default">{motion}</style>
             <div
-                className={`${contained ? 'absolute z-[2]' : 'fixed z-[10000]'} pointer-events-none inset-0 overflow-hidden animate-[pc-clear_calc(var(--panel-delay)+var(--panel-travel)+var(--wake-tail))_step-end_both] motion-reduce:hidden`}
+                className={`${contained ? 'absolute z-[2]' : 'fixed z-[10000]'} pointer-events-none inset-0 overflow-hidden animate-[pc-clear_calc(var(--panel-delay)+var(--panel-travel)+var(--wake-tail))_step-end_both] motion-reduce:hidden ${className}`}
                 style={styles}
                 data-pixel-curtain={contained ? undefined : ''}
                 data-pixel-curtain-preview={contained ? '' : undefined}

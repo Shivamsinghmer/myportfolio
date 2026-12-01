@@ -48,6 +48,14 @@ export default function RootLayout({ children }) {
                         __html: `
                             (function() {
                                 try {
+                                    const entryKey = 'portfolio-entry-played';
+                                    const hasEntered = sessionStorage.getItem(entryKey) === 'true';
+                                    document.documentElement.dataset.siteEntry = hasEntered ? 'skip' : 'play';
+                                    if (!hasEntered) sessionStorage.setItem(entryKey, 'true');
+                                } catch (e) {
+                                    document.documentElement.dataset.siteEntry = 'play';
+                                }
+                                try {
                                     const savedTheme = localStorage.getItem('theme');
                                     if (savedTheme === 'dark' || (!savedTheme)) {
                                         document.documentElement.classList.add('dark');

@@ -11,6 +11,10 @@
   to { transform: translateX(-50%); }
 }
 
+html[data-site-entry="skip"] [data-pixel-curtain] {
+  display: none !important;
+}
+
 html {
   font-size: 85%;
 }
@@ -1456,17 +1460,32 @@ body, :root.dark body { background: var(--background); }
 }
 
 .component-library-card {
-  @apply block h-full overflow-hidden;
+  @apply relative z-[1] block h-full overflow-hidden;
   border: 1px solid var(--frame-line);
   border-radius: 14px;
   background: var(--background);
   color: var(--foreground);
+  box-shadow: 0 0 0 rgb(0 0 0 / 0%);
+  transition:
+    transform 240ms cubic-bezier(.22, 1, .36, 1),
+    border-color 180ms ease,
+    box-shadow 240ms ease;
 }
 
 .component-library-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-.component-library-card .component-library-window { border: 0; border-radius: 0; }
+.component-library-card .component-library-window {
+  border: 0;
+  border-radius: 0;
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
+}
+.component-library-card-curtain { pointer-events: none; }
 .component-library-card-content { @apply flex justify-between items-start; gap: 14px; padding: 15px 16px 18px; }
-.component-library-card-content > svg { @apply flex-none; color: var(--muted-foreground); }
+.component-library-card-content > svg {
+  @apply flex-none;
+  color: var(--muted-foreground);
+  transition: color 180ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
 .component-library-card-content h2, .component-library-card-content h3 { margin-top: 3px; font-size: 1.17rem; font-weight: 650; letter-spacing: -.03em; }
 .component-library-card-content p { margin-top: 4px; color: var(--muted-foreground); font-size: .82rem; line-height: 1.5; }
 .component-library-category { color: var(--muted-foreground); font-size: .7rem; }
@@ -1496,8 +1515,46 @@ body, :root.dark body { background: var(--background); }
 }
 
 @media (hover: hover) {
-  .component-library-card:hover { border-color: var(--muted-foreground); }
-  .component-library-card:hover .component-library-card-content > svg { color: var(--foreground); }
+  .component-library-card:hover {
+    border-color: var(--muted-foreground);
+    box-shadow: 0 14px 32px -20px rgb(0 0 0 / 42%);
+    transform: translateY(-3px);
+  }
+
+  .component-library-card:hover .component-library-window { transform: scale(1.015); }
+  .component-library-card:hover .component-library-card-content > svg {
+    color: var(--foreground);
+    transform: translate(2px, -2px);
+  }
+}
+
+.component-library-card:focus-visible {
+  border-color: var(--muted-foreground);
+  box-shadow: 0 14px 32px -20px rgb(0 0 0 / 42%);
+  transform: translateY(-3px);
+}
+
+.component-library-card:focus-visible .component-library-window { transform: scale(1.015); }
+.component-library-card:focus-visible .component-library-card-content > svg {
+  color: var(--foreground);
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .component-library-card,
+  .component-library-card .component-library-window,
+  .component-library-card-content > svg {
+    transition: none;
+  }
+
+  .component-library-card:hover,
+  .component-library-card:focus-visible,
+  .component-library-card:hover .component-library-window,
+  .component-library-card:focus-visible .component-library-window,
+  .component-library-card:hover .component-library-card-content > svg,
+  .component-library-card:focus-visible .component-library-card-content > svg {
+    transform: none;
+  }
 }
 
 .component-library-window {
@@ -2014,6 +2071,35 @@ body, :root.dark body { background: var(--background); }
 }
 
 /* Hero text and roles */
+.hero-intro-copy {
+  @apply min-w-0;
+}
+
+@media (scripting: enabled) {
+  #hero[data-entrance-ready="false"] .hero-intro-copy,
+  html[data-site-entry] #hero:not([data-entrance-ready="true"]) .hero-intro-copy {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #hero[data-entrance-ready="true"] .hero-intro-copy {
+    animation: hero-copy-enter 560ms cubic-bezier(.22, 1, .36, 1) 80ms backwards;
+  }
+}
+
+@keyframes hero-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .hero-intro-role-line,
 .hero-intro-primary-role,
 .hero-intro-secondary-role {

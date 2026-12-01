@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Window } from '@/components/ui/stageshow/window';
 import { componentPath } from './catalog';
+import ComponentCardPreview from './ComponentCardPreview';
 
 export default function ComponentCards({ entries, heading: Heading = 'h2', showUpcoming = false }) {
     return (
@@ -10,9 +11,7 @@ export default function ComponentCards({ entries, heading: Heading = 'h2', showU
                 <li key={slug}>
                     <Link href={componentPath(slug)} className="component-library-card" aria-label={title}>
                         <Window url="shivammer.me" lights="grey" className="component-library-window" aria-hidden="true">
-                            <div className="component-library-card-preview" data-preview={slug}>
-                                <span>{poster}</span>
-                            </div>
+                            <ComponentCardPreview slug={slug} poster={poster} />
                         </Window>
                         <div className="component-library-card-content">
                             <div>

@@ -49,7 +49,7 @@ export function Hero({ entranceReady = true }: { entranceReady?: boolean }) {
 
   return (
     <section className="relative z-20 space-y-4 px-6 pt-0">
-      <div className="flex flex-col items-start gap-2">
+      <div className="hero-intro-copy flex flex-col items-start gap-2">
         <div className="w-full min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
             <div className="flex min-w-0 items-center gap-1 text-xl  font-mono font-semibold tracking-wide sm:text-2xl">

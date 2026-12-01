@@ -9,7 +9,7 @@ import { SoundProvider } from '@/lib/sound';
 import ComponentPlayground from './ComponentPlayground';
 
 export default function PixelCurtainPreview({ sources }) {
-    const [play, setPlay] = useState(0);
+    const [play, setPlay] = useState(1);
     const [speed, setSpeed] = useState(1);
     const [duration, setDuration] = useState(920);
     const [pixelSize, setPixelSize] = useState(2);
