@@ -55,50 +55,22 @@ A high-performance, aesthetically driven personal portfolio built with cutting-e
 - **🧹 ESLint Integration** - Code quality enforcement with React best practices
 - **🎭 Component Architecture** - Well-organized, reusable, and maintainable code structure
 
-## 🛠️ Project Structure
+## Project structure
 
-```bash
-myportfolio/
-├── public/              # Static assets (images, videos, fonts)
-│   ├── bg.mp4          # Background video
-│   └── ...
-├── src/
-│   ├── app/            # Next.js App Router
-│   │   ├── layout.jsx  # Root layout with global providers
-│   │   ├── page.jsx    # Homepage
-│   │   └── globals.css # Global styles and Tailwind imports
-│   ├── components/
-│   │   ├── features/   # Feature-specific components
-│   │   │   ├── header/        # Hero section
-│   │   │   ├── about/         # About section with persona
-│   │   │   ├── experience/    # Work experience timeline
-│   │   │   ├── projects/      # Project showcase
-│   │   │   ├── github/        # GitHub activity section
-│   │   │   └── contact/       # Contact form & footer
-│   │   ├── layout/     # Layout components
-│   │   │   ├── Navbar.jsx     # Navigation bar with theme toggle
-│   │   │   ├── Footer.jsx     # Site footer
-│   │   │   └── ClientLayout.jsx # Client-side layout wrapper
-│   │   ├── ui/         # Reusable UI components
-│   │   │   ├── background/    # Background effects (video, gradients)
-│   │   │   ├── SmoothScroll.jsx # Lenis scroll wrapper
-│   │   │   ├── Tooltip.jsx    # Custom tooltip component
-│   │   │   └── ...
-│   │   └── icons/      # Custom SVG icons
-│   ├── context/        # React Context providers
-│   │   └── ThemeContext.jsx   # Theme state management
-│   ├── data/           # Static content
-│   │   ├── projects.js        # Project portfolio data
-│   │   └── experience.js      # Work experience data
-│   └── lib/            # Utility functions
-│       └── utils.js           # Helper functions (cn, etc.)
-├── .env                # Environment variables (gitignored)
-├── eslint.config.js    # ESLint configuration
-├── next.config.mjs     # Next.js configuration
-├── postcss.config.mjs  # PostCSS configuration
-├── package.json        # Dependencies and scripts
-└── README.md           # You are here!
-```
+| Directory | Responsibility |
+| --- | --- |
+| `src/app/` | Next.js routes, metadata, server endpoints, providers, and global styles |
+| `src/features/` | Portfolio sections and route views, organized by feature |
+| `src/components/layout/` | Site shell, dock navigation, footer, and entrance coordination |
+| `src/components/ui/` | Reusable UI, including the pixel curtain, Stageshow, and Sensory UI |
+| `src/vendor/akoder/` | Adapted upstream components and their license |
+| `src/data/` | Project, experience, education, technology, and social content |
+| `src/context/` and `src/lib/` | Theme state and shared metadata, sound, and utility functions |
+| `src/assets/` and `public/` | Imported images and publicly served artwork or media |
+
+The component library uses `src/features/components/catalog.js` for the homepage cards, `/components`, the detail routes, and the sitemap. To add a component, add its catalog entry and register its preview in `src/app/components/[slug]/page.jsx`. Set `featured` to display its card on the homepage. Each detail route reads the registered source files directly, so the Pixel Curtain docs stay in sync with the site entrance.
+
+The shadcn registry is defined in `registry.json`. After changing a published component, run `npm run build:registry` and commit the generated JSON in `public/r/`. The deployed site serves the catalog at `/r/registry.json` and Pixel Curtain at `/r/pixel-curtain.json`.
 
 ## 🎨 Design Philosophy
 

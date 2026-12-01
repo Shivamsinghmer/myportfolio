@@ -1,12 +1,13 @@
 // --- Components ---
-import Header from '../components/features/header/Header';
-import { SectionRail } from '../components/akoder/components/section-rail';
-import Projects from '../components/features/projects/Projects';
-import Education from '../components/features/education/Education';
-import Experience from '../components/features/experience/Experience';
-import DeferredHomeSection from '../components/features/home/DeferredHomeSection';
+import Header from '../features/header/Header';
+import { SectionRail } from '../vendor/akoder/components/section-rail';
+import Projects from '../features/projects/Projects';
+import Education from '../features/education/Education';
+import Experience from '../features/experience/Experience';
+import DeferredHomeSection from '../features/home/DeferredHomeSection';
+import FeaturedComponents from '../features/components/FeaturedComponents';
 import JsonLd from '../components/layout/JsonLd';
-import { socialLinks } from '../data/portfolioData';
+import { socialLinks } from '@/data/social-links';
 import { homepageDescription, homepageTitle, pageMetadata, personId, siteName, siteOrigin } from '../lib/site-metadata';
 
 export const metadata = pageMetadata({
@@ -57,6 +58,7 @@ const sections = [
     ['education', 'Education'],
     ['stack', 'Tech stack'],
     ['activity', 'GitHub activity'],
+    ['component-library', 'Components'],
     ['contact', 'Contact'],
 ].map(([id, label]) => ({ id, label }));
 
@@ -71,6 +73,7 @@ export default function Home() {
             <div className="frame-panel" id="education"><Education /></div>
             <DeferredHomeSection id="stack" />
             <DeferredHomeSection id="activity" />
+            <FeaturedComponents />
         </main>
     );
 }

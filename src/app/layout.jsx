@@ -1,10 +1,10 @@
 import Script from 'next/script';
 import './globals.css';
 import './portfolio-frame.css';
-import '../components/akoder/akoder.css';
+import '../vendor/akoder/akoder.css';
 import { Providers } from './providers';
 import ClientLayout from '../components/layout/ClientLayout';
-import PixelCurtain from '../components/layout/PixelCurtain';
+import PixelCurtain from '../components/ui/pixel-curtain/PixelCurtain';
 import { CurtainReady } from '../components/layout/CurtainReady';
 import { inter, instrumentSerif } from './fonts';
 import { homepageTitle, siteName, siteOrigin } from '../lib/site-metadata';

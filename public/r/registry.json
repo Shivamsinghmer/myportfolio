@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "shivammer",
+  "homepage": "https://www.shivammer.me",
+  "items": [
+    {
+      "name": "pixel-curtain",
+      "type": "registry:component",
+      "title": "Pixel Curtain",
+      "description": "A React and CSS entrance animation where a center seam opens into two panels with fading pixel trails.",
+      "files": [
+        {
+          "path": "src/components/ui/pixel-curtain/PixelCurtain.jsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel-curtain/PixelCurtain.jsx"
+        },
+        {
+          "path": "src/components/ui/pixel-curtain/pixel-curtain.module.css",
+          "type": "registry:file",
+          "target": "@ui/pixel-curtain/pixel-curtain.module.css"
+        }
+      ]
+    }
+  ]
+}

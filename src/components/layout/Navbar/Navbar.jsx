@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import { Github, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
-import { socialLinks } from '../../../data/portfolioData';
-import { PortfolioSticker } from '../../akoder/components/shared/portfolio-sticker';
+import { socialLinks } from '@/data/social-links';
+import { PortfolioSticker } from '../../../vendor/akoder/components/shared/portfolio-sticker';
 import { MagneticDock } from '../../ui/magnetic-dock';
 import { useSensoryUI } from '../../ui/sensory-ui/config/provider';
 import Logo from '../../ui/Logo';
@@ -16,7 +17,7 @@ const sections = [
     { id: 'work', label: 'Work', sticker: 'nav-components' },
     { id: 'contact', label: 'Contact', sticker: 'nav-testimonials' },
 ];
-const dockSections = ['hero', ...sections.map(({ id }) => id)];
+const dockSections = ['hero', 'experience', 'work', 'component-library', 'contact'];
 
 function isPlainClick(event) {
     return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -128,6 +129,17 @@ export default function Navbar() {
             isActive: (pathname === '/' && activeSection === id) || (id === 'work' && pathname === '/projects'),
             onClick: goToSection(id),
         })),
+        {
+            id: 'components',
+            label: 'Components',
+            href: '/components',
+            icon: <Image src="/illustrations/components.svg" alt="" width={26} height={26} className="size-full object-contain" unoptimized />,
+            isActive: pathname === '/components' || pathname.startsWith('/components/') ||
+                (pathname === '/' && activeSection === 'component-library'),
+            onClick: (event) => {
+                if (isPlainClick(event)) void playSound('navigation.tab');
+            },
+        },
         { id: 'github', label: 'GitHub', href: socialLinks.github, newTab: true, icon: <Github className="size-full" /> },
         {
             id: 'theme',

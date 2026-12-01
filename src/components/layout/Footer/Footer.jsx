@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Volume2, VolumeX } from 'lucide-react';
-import { FooterScene } from '../../akoder/components/landing/footer-scene';
-import { PixelDissolve } from '../../akoder/components/ui/pixel-dissolve';
+import { FooterScene } from '../../../vendor/akoder/components/landing/footer-scene';
+import { PixelDissolve } from '../../../vendor/akoder/components/ui/pixel-dissolve';
 import { Checkbox } from '../../ui/sensory-ui/checkbox';
 import { playPortfolioSound, setSoundEnabled, soundEnabled, subscribeSoundEnabled } from '../../../lib/portfolio-sound';
 

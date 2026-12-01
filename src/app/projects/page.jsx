@@ -1,6 +1,6 @@
-import ProjectsView from './ProjectsView';
+import ProjectsView from '../../features/projects/ProjectsView';
 import JsonLd from '../../components/layout/JsonLd';
-import { projects } from '../../data/portfolioData';
+import { projects } from '@/data/projects';
 import { pageMetadata, personId, projectFragment, projectsDescription, siteName, siteOrigin } from '../../lib/site-metadata';
 
 const title = `Projects | ${siteName}`;

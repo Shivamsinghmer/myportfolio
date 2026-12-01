@@ -1,3 +1,5 @@
+'use client'
+
 import type { HTMLAttributes, ReactNode } from 'react'
 import { useLook } from './looks'
 import './window.css'

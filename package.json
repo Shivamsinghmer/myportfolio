@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:registry": "npx --yes shadcn@latest build",
     "start": "next start",
     "lint": "next lint"
   },
