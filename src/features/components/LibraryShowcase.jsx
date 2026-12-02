@@ -54,21 +54,21 @@ const demos = {
     'magnetic-dock': DockDemo,
     'timeline-dropdown': () => <Timeline entries={timeline} />,
     'dither-background': ({ compact }) => (
-        <div className={`relative overflow-hidden rounded-xl bg-zinc-950 ${compact ? 'h-32' : 'h-48'}`}>
+        <div className={`relative overflow-hidden rounded-xl bg-background ${compact ? 'h-32' : 'h-48'}`}>
             <Dither className="absolute inset-0 size-full" />
-            <span className="absolute inset-x-0 bottom-5 text-center font-instrument text-3xl italic text-white">Dither background</span>
+            <span className="absolute inset-x-0 bottom-5 text-center font-instrument text-3xl italic text-foreground">Dither background</span>
         </div>
     ),
     'github-stats': ({ compact }) => <Stats activity={sampleActivity} label="Sample GitHub contributions" compact={compact} />,
     'dither-globe': ({ compact }) => (
-        <div className={`relative overflow-hidden rounded-xl bg-zinc-950 ${compact ? 'h-32' : 'h-44 sm:h-56'}`}>
+        <div className={`relative overflow-hidden rounded-xl bg-background ${compact ? 'h-32' : 'h-44 sm:h-56'}`}>
             <Earth pixelSize={3} />
         </div>
     ),
     'hover-button': ({ compact }) => (
-        <div className={`grid content-end justify-items-start gap-3 px-4 pb-2 ${compact ? 'min-h-32 [&_img]:h-13' : 'min-h-52 sm:justify-items-center sm:px-0'}`}>
+        <div className={`grid content-end justify-items-center gap-3 px-4 pb-2 ${compact ? 'min-h-[208px]' : 'min-h-56'}`}>
             {!compact && <p className="text-xs text-muted-foreground">Hover or focus to preview the destination.</p>}
-            <HoverButton href="https://linkedin.com/in/shivam-singh-mer02112006" image={linkedin.src} label="LinkedIn" external />
+            <HoverButton href="https://linkedin.com/in/shivam-singh-mer02112006" image={linkedin.src} label="LinkedIn" external centered />
         </div>
     ),
     'rim-button': ButtonDemo,

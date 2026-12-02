@@ -6,6 +6,7 @@ import Education from '../features/education/Education';
 import Experience from '../features/experience/Experience';
 import DeferredHomeSection from '../features/home/DeferredHomeSection';
 import FeaturedComponents from '../features/components/FeaturedComponents';
+import VisitorsSection from '../features/visitors/VisitorsSection';
 import JsonLd from '../components/layout/JsonLd';
 import { socialLinks } from '@/data/social-links';
 import { homepageDescription, homepageTitle, pageMetadata, personId, siteName, siteOrigin } from '../lib/site-metadata';
@@ -59,6 +60,7 @@ const sections = [
     ['stack', 'Tech stack'],
     ['activity', 'GitHub activity'],
     ['component-library', 'Components'],
+    ['visitors', 'Insights'],
     ['contact', 'Contact'],
 ].map(([id, label]) => ({ id, label }));
 
@@ -74,6 +76,7 @@ export default function Home() {
             <DeferredHomeSection id="stack" />
             <DeferredHomeSection id="activity" />
             <FeaturedComponents />
+            <VisitorsSection />
         </main>
     );
 }

@@ -1537,6 +1537,18 @@ body, :root.dark body { background: var(--background); }
 }
 
 .component-library-window {
+  --ss-canvas: #fff;
+  --ss-chrome: #f5f5f7;
+  --ss-line: #e4e4e7;
+  --ss-ink-1: #ededf0;
+  --ss-ink-5: #737783;
+  --ss-text: #27272a;
+  --ss-text-faint: #52525b;
+  --ss-radius-window: 12px;
+  border: 1px solid var(--ss-line);
+}
+
+.dark .component-library-window {
   --ss-canvas: #101116;
   --ss-chrome: #191b21;
   --ss-line: #2b2e38;
@@ -1544,9 +1556,17 @@ body, :root.dark body { background: var(--background); }
   --ss-ink-5: #78808c;
   --ss-text: #e2e5ed;
   --ss-text-faint: #b6bdca;
-  --ss-radius-window: 12px;
-  border: 1px solid var(--ss-line);
 }
+
+:root:not(.dark) .component-library-card-preview {
+  background: #fff;
+}
+
+:root:not(.dark) .component-library-card-preview[data-preview='pixel-curtain'] {
+  background: radial-gradient(ellipse at 50% 100%, #f5e3ee, white 75%);
+}
+
+:root:not(.dark) .component-library-card-preview > span { color: #4b2e43; }
 
 @media (max-width: 520px) {
   .component-library-cards { grid-template-columns: minmax(0, 1fr); }
@@ -1636,6 +1656,10 @@ body, :root.dark body { background: var(--background); }
 .component-detail-viewport {
   @apply relative isolate grid place-items-center overflow-hidden;
   min-height: clamp(210px, 29vw, 316px);
+  background: radial-gradient(ellipse at 50% 110%, #f5e3ee, transparent 70%), #fff;
+}
+
+.dark .component-detail-viewport {
   background: radial-gradient(ellipse at 50% 110%, #4a2d45, transparent 70%), #0d0c12;
 }
 
@@ -1650,11 +1674,13 @@ body, :root.dark body { background: var(--background); }
 
 .component-detail-preview-content {
   @apply relative;
-  color: #faeef3;
+  color: #4b2e43;
   font: italic 400 clamp(2.4rem, 6vw, 4.7rem)/1 var(--font-instrument), Georgia, serif;
   letter-spacing: -.035em;
   @apply text-center;
 }
+
+.dark .component-detail-preview-content { color: #faeef3; }
 
 .component-detail-code-panel { background: #121318; }
 .component-detail-docs { margin-top: 32px; padding-top: 23px; border-top: 1px dashed var(--frame-line); }

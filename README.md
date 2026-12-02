@@ -73,6 +73,16 @@ See `COMPONENTS.md` for the component workflow, Pixel Curtain props, and registr
 
 The shadcn registry is defined in `registry.json`. After changing a published component, run `npm run build:registry` and commit the generated JSON in `public/r/`. The deployed site serves the catalog at `/r/registry.json` and Pixel Curtain at `/r/pixel-curtain.json`. Pixel Curtain installs as a single component file for React 19 and Tailwind CSS v4.
 
+## Visitor statistics
+
+The homepage Insights panel shows visitors, sessions, page views, and average session duration for the last seven complete days, compared with the preceding seven days. The chart plots daily visitors and views in the GA4 property's time zone. Hover, tap, or focus a date to update the chart's fixed readout. The panel loads near the viewport, and the reporting endpoint serves aggregate metrics only.
+
+1. Enable the Google Analytics Data API in the Cloud project and create a service account.
+2. Give the service account email **Viewer** access in the GA4 property's access management settings.
+3. Add `GA4_PROPERTY_ID` (the numeric property ID) and `GA4_SERVICE_ACCOUNT_JSON` (the service account key JSON) to `.env.local` or the deployment's private environment variables. Keep the key server-side and out of version control.
+
+The panel shows an unavailable state until reporting is configured. [Google Analytics Data API quickstart](https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart)
+
 ## 🎨 Design Philosophy
 
 The portfolio embodies a **"Polished & Minimal"** aesthetic with these principles:

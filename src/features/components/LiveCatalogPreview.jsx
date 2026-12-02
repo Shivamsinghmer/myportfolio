@@ -8,13 +8,14 @@ const compactPreviewScale = {
     'profile-switcher': 0.85,
     'project-card': 0.27,
     'timeline-dropdown': 0.5,
-    'hover-button': 0.8,
+    'hover-button': 0.62,
 };
 
 export default function LiveCatalogPreview({ slug, title, poster }) {
     const ref = useRef(null);
     const [ready, setReady] = useState(false);
     const [replay, setReplay] = useState(0);
+    const isCurtain = slug === 'pixel-curtain';
 
     useEffect(() => {
         const observer = new IntersectionObserver(([entry]) => {
@@ -27,14 +28,14 @@ export default function LiveCatalogPreview({ slug, title, poster }) {
     }, []);
 
     return (
-        <div ref={ref} role="group" aria-label={`${title} live preview`} className="relative h-[146px] min-w-0 bg-[#101014] text-zinc-100 [--background:#101014] [--foreground:#f4f4f5] [--muted:#25252c] [--muted-foreground:#a1a1aa]">
-            {slug === 'pixel-curtain' ? (
+        <div ref={ref} role="group" aria-label={`${title} live preview`} className={`relative h-[146px] min-w-0 bg-white text-foreground dark:bg-[#101014] ${isCurtain ? '' : 'pointer-coarse:h-auto pointer-coarse:min-h-[146px]'}`}>
+            {isCurtain ? (
                 <>
                     <ComponentCardPreview key={replay} slug={slug} poster={poster} />
                     <button type="button" aria-label="Replay curtain" onClick={() => setReplay((count) => count + 1)} className="absolute inset-0 z-10 cursor-pointer focus-visible:-outline-offset-4" />
                 </>
             ) : (
-                <div className="h-full overflow-auto overscroll-contain p-2">
+                <div className="h-full overflow-auto p-2 pointer-coarse:h-auto pointer-coarse:overflow-clip">
                     {ready && (
                         <div style={{ zoom: compactPreviewScale[slug] ?? 1 }}>
                             <ComponentDemo slug={slug} compact />

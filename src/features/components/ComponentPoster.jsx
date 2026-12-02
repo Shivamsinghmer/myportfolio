@@ -11,9 +11,9 @@ export default function ComponentPoster({ slug, poster }) {
             return <Image src={knorvex} alt="" sizes="(max-width: 520px) 90vw, 420px" className="h-36 w-full object-cover object-top" />;
         case 'magnetic-dock':
             return (
-                <div className="flex gap-2 rounded-2xl border border-white/20 bg-white/8 p-2 text-zinc-100">
+                <div className="flex gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 p-2 text-zinc-700 dark:border-white/20 dark:bg-white/8 dark:text-zinc-100">
                     {[House, FolderOpen, UserRound, Mail].map((Icon, index) => (
-                        <span key={index} className={`grid size-9 place-items-center rounded-lg border border-white/12 bg-linear-to-b from-white/18 to-black/40 ${index === 1 ? 'text-violet-200' : ''}`}><Icon size={16} /></span>
+                        <span key={index} className={`grid size-9 place-items-center rounded-lg border border-zinc-200 bg-linear-to-b from-white to-zinc-100 dark:border-white/12 dark:from-white/18 dark:to-black/40 ${index === 1 ? 'text-violet-700 dark:text-violet-200' : ''}`}><Icon size={16} /></span>
                     ))}
                 </div>
             );
@@ -32,7 +32,7 @@ export default function ComponentPoster({ slug, poster }) {
             return <div className={`absolute inset-0 [background-size:6px_6px] ${slug === 'dither-globe' ? 'bg-[radial-gradient(circle,#9ddfff_27%,transparent_29%)] [mask-image:radial-gradient(ellipse_57%_100%_at_50%_114%,black_40%,transparent_98%)]' : 'bg-[radial-gradient(circle,#ed9067_27%,transparent_29%)] [mask-image:radial-gradient(ellipse_70%_85%_at_38%_8%,black_30%,transparent_90%)]'}`} />;
         case 'github-stats':
             return (
-                <div className="grid grid-flow-col grid-rows-5 gap-0.5 rounded-xl border border-white/12 bg-black/30 p-3">
+                <div className="grid grid-flow-col grid-rows-5 gap-0.5 rounded-xl border border-zinc-200 bg-white p-3 dark:border-white/12 dark:bg-black/30">
                     {Array.from({ length: 145 }, (_, index) => <span key={index} className={`size-1.5 rounded-[1px] ${chartLevels[(index * 7 + Math.floor(index / 11)) % 5]}`} />)}
                 </div>
             );
@@ -40,7 +40,7 @@ export default function ComponentPoster({ slug, poster }) {
             return (
                 <div className="grid justify-items-center gap-2">
                     <Image src={linkedin} alt="" sizes="130px" className="h-16 w-32 rounded-md border border-white/15 object-cover object-top" />
-                    <span className="rounded-md border border-white/20 bg-white/8 px-3 py-1 text-xs text-white">LinkedIn</span>
+                    <span className="rounded-md border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-900 dark:border-white/20 dark:bg-white/8 dark:text-white">LinkedIn</span>
                 </div>
             );
         case 'rim-button':

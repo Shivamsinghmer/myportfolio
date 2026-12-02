@@ -50,12 +50,12 @@ export default function ComponentCards({ entries, heading: Heading = 'h2', showU
                         <p className="mt-2 max-w-56 text-sm leading-relaxed text-muted-foreground">New demos and source code will appear here as they’re ready.</p>
                     </div>
                     <div aria-hidden="true" className="relative h-25 min-w-0 overflow-hidden [mask-image:linear-gradient(black_62%,transparent)] sm:h-full sm:min-h-36">
-                        <Window title="Drafts" lights="grey" className="component-library-window absolute top-0 right-5 left-5 [--ss-text-strong:#e2e5ed] sm:top-5 sm:-right-5 sm:left-0">
-                            <div className="grid gap-2 bg-[#15161c] p-3">
+                        <Window title="Drafts" lights="grey" className="component-library-window absolute top-0 right-5 left-5 [--ss-text-strong:var(--ss-text)] sm:top-5 sm:-right-5 sm:left-0">
+                            <div className="grid gap-2 bg-white p-3 dark:bg-[#15161c]">
                                 {['w-2/3', 'w-1/2', 'w-3/5'].map((width, index) => (
-                                    <div key={width} className="flex items-center gap-2.5 rounded-md border border-white/8 bg-white/4 px-2.5 py-2">
-                                        <span className={`size-2 shrink-0 rounded-sm ${index === 0 ? 'bg-[#d2a3be]' : 'bg-white/20'}`} />
-                                        <span className={`h-1.5 rounded-full bg-white/20 ${width}`} />
+                                    <div key={width} className="flex items-center gap-2.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2 dark:border-white/8 dark:bg-white/4">
+                                        <span className={`size-2 shrink-0 rounded-sm ${index === 0 ? 'bg-[#d2a3be]' : 'bg-zinc-300 dark:bg-white/20'}`} />
+                                        <span className={`h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 ${width}`} />
                                     </div>
                                 ))}
                             </div>
