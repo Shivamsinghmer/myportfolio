@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
+import { GitHubActivityFallback } from '../github/GitHubActivityFrame';
 
 const sections = {
     stack: {
@@ -9,13 +10,14 @@ const sections = {
         minHeight: '18rem',
     },
     activity: {
-        Component: dynamic(() => import('../github/GitHubSection'), { ssr: false }),
+        Component: dynamic(() => import('../github/GitHubSection'), { ssr: false, loading: GitHubActivityFallback }),
+        Fallback: GitHubActivityFallback,
         minHeight: '24rem',
     },
 };
 
 export default function DeferredHomeSection({ id }) {
-    const { Component, minHeight } = sections[id];
+    const { Component, Fallback, minHeight } = sections[id];
     const container = useRef(null);
     const [nearViewport, setNearViewport] = useState(false);
 
@@ -31,7 +33,7 @@ export default function DeferredHomeSection({ id }) {
 
     return (
         <div className="frame-panel" id={id} ref={container} style={{ minHeight }}>
-            {nearViewport && <Component />}
+            {nearViewport ? <Component /> : Fallback && <Fallback />}
         </div>
     );
 }

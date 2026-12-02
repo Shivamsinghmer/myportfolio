@@ -3,7 +3,8 @@
 import { Caveat } from 'next/font/google';
 import { CornerDownLeft, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import TrafficChart from './TrafficChart';
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
+import TrafficChart, { TrafficChartSkeleton } from './TrafficChart';
 
 const caveat = Caveat({ subsets: ['latin'], weight: '400', preload: false });
 const metrics = [
@@ -15,7 +16,7 @@ const metrics = [
 const formatCount = new Intl.NumberFormat('en-US');
 const formatChange = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
-function Metric({ label, value, previous, isTime }) {
+function Metric({ label, value, previous, isTime, loading }) {
     const seconds = Math.round(value);
     const duration = seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
     const change = previous > 0 ? (value - previous) / previous : null;
@@ -25,7 +26,11 @@ function Metric({ label, value, previous, isTime }) {
         <div className="min-w-0 border-r border-b border-border bg-background px-4 py-4 [background-image:repeating-linear-gradient(45deg,transparent_0_13px,var(--color-border)_14px,transparent_15px),repeating-linear-gradient(-45deg,transparent_0_13px,var(--color-border)_14px,transparent_15px)] [background-blend-mode:soft-light] last:border-r-0 max-sm:[&:nth-child(even)]:border-r-0 sm:px-5 sm:py-5">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums">
-                <span className="text-2xl font-semibold leading-none tracking-tight sm:text-[1.75rem]">{value == null ? '—' : isTime ? duration : formatCount.format(value)}</span>
+                {loading ? (
+                    <LoadingSkeleton className="my-0.5 h-5 w-14 sm:h-6 sm:w-16" />
+                ) : (
+                    <span className="text-2xl font-semibold leading-none tracking-tight sm:text-[1.75rem]">{value == null ? '—' : isTime ? duration : formatCount.format(value)}</span>
+                )}
                 {change !== null && (
                     <span className={`inline-flex items-center gap-1 text-xs font-medium ${change < 0 ? 'text-red-700 dark:text-red-400' : change > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
                         {change !== 0 && <Trend className="size-3" aria-hidden="true" />}
@@ -68,6 +73,7 @@ export default function VisitorsSection() {
     }, []);
 
     const ready = report?.status === 'ready';
+    const loading = report === null;
 
     return (
         <section ref={section} id="visitors" aria-labelledby="visitors-title" className="frame-panel !px-0">
@@ -80,16 +86,19 @@ export default function VisitorsSection() {
                     Visitors and views over the last 7 days
                     <CornerDownLeft className="mt-2 size-11 -rotate-12 opacity-70" strokeWidth={1} />
                 </div>
-                <dl className="grid grid-cols-2 sm:grid-cols-4">
-                    {metrics.map(([key, label]) => (
-                        <Metric key={key} label={label} value={ready ? report.current[key] : null} previous={ready ? report.previous[key] : null} isTime={key === 'averageSessionDuration'} />
-                    ))}
-                </dl>
-                {ready ? <TrafficChart days={report.days} /> : (
-                    <p role="status" className="grid min-h-56 place-items-center px-4 text-center text-sm text-muted-foreground">
-                        {report ? 'Visitor stats are currently unavailable.' : 'Loading visitor stats…'}
-                    </p>
-                )}
+                {loading && <p role="status" className="sr-only">Loading visitor stats</p>}
+                <div aria-busy={loading}>
+                    <dl className="grid grid-cols-2 sm:grid-cols-4">
+                        {metrics.map(([key, label]) => (
+                            <Metric key={key} label={label} value={ready ? report.current[key] : null} previous={ready ? report.previous[key] : null} isTime={key === 'averageSessionDuration'} loading={loading} />
+                        ))}
+                    </dl>
+                    {loading ? <TrafficChartSkeleton /> : ready ? <TrafficChart days={report.days} /> : (
+                        <p role="status" className="grid min-h-56 place-items-center px-4 text-center text-sm text-muted-foreground">
+                            Visitor stats are currently unavailable.
+                        </p>
+                    )}
+                </div>
             </div>
         </section>
     );

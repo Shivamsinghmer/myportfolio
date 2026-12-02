@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 
 const WIDTH = 700;
 const HEIGHT = 158;
+const readoutClasses = 'mx-4 rounded-xl border border-border bg-muted/25 px-3 py-2.5 sm:mr-7 sm:ml-auto sm:max-w-78 sm:px-4';
+const plotClasses = 'relative mt-3 h-36 sm:h-44';
+const axisClasses = 'grid grid-cols-7 border-t border-border pt-2 text-center text-[0.65rem] text-muted-foreground sm:text-xs';
 const number = new Intl.NumberFormat('en-US');
 const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const digits = '0123456789'.split('');
@@ -42,6 +46,31 @@ function RollingNumber({ value, columns, alignStart = false }) {
     );
 }
 
+export function TrafficChartSkeleton() {
+    return (
+        <div aria-hidden="true" className="pt-5 pb-4">
+            <div className={readoutClasses}>
+                <div className="grid grid-cols-3 text-xs font-medium text-muted-foreground">
+                    <span>Date</span>
+                    <span className="text-right">Visitors</span>
+                    <span className="text-right">Views</span>
+                </div>
+                <div className="grid h-9 grid-cols-3 items-center pt-1">
+                    <LoadingSkeleton className="h-4 w-12" />
+                    <LoadingSkeleton className="h-5 w-8 justify-self-end" />
+                    <LoadingSkeleton className="h-5 w-11 justify-self-end" />
+                </div>
+            </div>
+            <div className={plotClasses}>
+                <LoadingSkeleton className="mx-4 h-full rounded-none [mask-image:repeating-linear-gradient(to_bottom,#000_0_1px,transparent_1px_25%)] sm:mx-7" />
+            </div>
+            <div className={axisClasses}>
+                {Array.from({ length: 7 }, (_, index) => <LoadingSkeleton key={index} className="my-1 h-2 w-5 justify-self-center" />)}
+            </div>
+        </div>
+    );
+}
+
 export default function TrafficChart({ days }) {
     const [hovered, setHovered] = useState(null);
     const [focused, setFocused] = useState(null);
@@ -56,7 +85,7 @@ export default function TrafficChart({ days }) {
 
     return (
         <figure aria-label="Daily visitors and views" className="pt-5 pb-4">
-            <div className="mx-4 rounded-xl border border-border bg-muted/25 px-3 py-2.5 sm:mr-7 sm:ml-auto sm:max-w-78 sm:px-4">
+            <div className={readoutClasses}>
                 <table className="w-full table-fixed text-xs">
                     <caption className="sr-only">Selected day traffic</caption>
                     <thead className="text-muted-foreground">
@@ -86,7 +115,7 @@ export default function TrafficChart({ days }) {
                     </tbody>
                 </table>
             </div>
-            <div className="relative mt-3 h-36 sm:h-44" onPointerLeave={() => setHovered(null)}>
+            <div className={plotClasses} onPointerLeave={() => setHovered(null)}>
                 <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
                     <line x1={x(selected)} x2={x(selected)} y1="0" y2={HEIGHT - 9} className="stroke-border" vectorEffect="non-scaling-stroke" strokeDasharray="3 4" />
                     {series.map(({ key, color }) => {
@@ -103,7 +132,7 @@ export default function TrafficChart({ days }) {
                     ))}
                 </div>
             </div>
-            <figcaption className="grid grid-cols-7 border-t border-border pt-2 text-center text-[0.65rem] text-muted-foreground sm:text-xs" aria-hidden="true">
+            <figcaption className={axisClasses} aria-hidden="true">
                 {days.map((day) => <span key={day.date}>{date.format(new Date(day.date))}</span>)}
             </figcaption>
         </figure>

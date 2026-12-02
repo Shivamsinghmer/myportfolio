@@ -9,8 +9,8 @@ export const metadata = pageMetadata({
     title: 'Components',
     socialTitle: `Components | ${siteName}`,
     description: 'Browse reusable React components by Shivam Singh Mer, with live previews and copyable source code.',
-    image: '/social/portfolio.png',
-    imageAlt: 'Shivam Singh Mer portfolio',
+    image: '/social/components.png',
+    imageAlt: 'Components by Shivam Singh Mer, reusable React components with live demos',
 });
 
 export default function ComponentsPage() {

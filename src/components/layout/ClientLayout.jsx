@@ -19,13 +19,13 @@ const ClientLayout = ({ children }) => {
         if (!entranceReady || !soundEnabled) return;
 
         function playBackgroundSound(event) {
-            if (event.defaultPrevented || event.detail !== 1 || event.button !== 0 ||
+            if (event.defaultPrevented || event.detail < 1 || event.button !== 0 ||
                 event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const target = event.target;
             if (!(target instanceof Element) ||
                 target.closest('a, button, input, textarea, select, label, summary, audio, video, [contenteditable], [role="button"], [role="link"], [tabindex]') ||
-                window.getSelection()?.isCollapsed === false) return;
-            void playSound('interaction.subtle', { volume: 0.55 });
+                (event.detail === 1 && window.getSelection()?.isCollapsed === false)) return;
+            void playSound('interaction.tap', { pack: 'crisp', volume: 0.85 });
         }
 
         document.addEventListener('click', playBackgroundSound);

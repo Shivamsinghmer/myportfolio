@@ -105,6 +105,11 @@ button,
   mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
 }
 
+@keyframes skeleton-sweep {
+  0% { transform: translateX(0); }
+  80%, 100% { transform: translateX(200%); }
+}
+
 @keyframes shimmer-text {
   0% {
     background-position: 200% 0;
@@ -310,17 +315,6 @@ html {
 }
 .dark .frame-heading { color: #f0f3f9; }
 .frame-heading svg { color: #527cc4; }
-.featured-projects summary {
-    @apply flex items-center justify-between cursor-pointer;
-    margin-bottom: 16px;
-    padding: 9px 12px;
-    border: 1px solid var(--frame-line);
-    border-radius: 7px;
-    font-size: 13px;
-}
-.featured-projects summary::-webkit-details-marker { @apply hidden; }
-.featured-projects[open] summary svg { transform: rotate(180deg); }
-
 .section-rail {
     @apply fixed;
     top: 45%;

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, FolderOpen } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { useCurtainReady } from '../../components/layout/CurtainReady';
 import { motion } from 'motion/react';
 import { RimLink } from '../../components/ui/rim-button';
@@ -27,14 +27,11 @@ export default function Projects() {
                     </h2>
                 </motion.div>
 
-                <details className="featured-projects" open>
-                    <summary>Project previews <ChevronDown size={15} aria-hidden="true" /></summary>
-                    <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
-                        {featuredProjects.map((project, index) => (
-                            <ProjectCard key={project.id} project={project} index={index} />
-                        ))}
-                    </div>
-                </details>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
+                    {featuredProjects.map((project, index) => (
+                        <ProjectCard key={project.id} project={project} index={index} />
+                    ))}
+                </div>
 
                 <div className="mt-12 flex justify-center">
                     <RimLink href="/projects" withArrow>See all projects</RimLink>

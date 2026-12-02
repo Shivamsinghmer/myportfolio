@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Github, Loader2 } from 'lucide-react';
-import { useCurtainReady } from '../../components/layout/CurtainReady';
+import { useInView, useReducedMotion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
+import { GitHubActivityFrame, GitHubActivitySkeleton, githubUsername } from './GitHubActivityFrame';
 import {
     ContributionGraph,
     ContributionGraphBlock,
@@ -16,8 +15,6 @@ const contributionPalettes = {
 };
 
 const GitHubSection = () => {
-    const entranceReady = useCurtainReady();
-    const username = 'ShivamSinghMer';
     const graphRef = useRef(null);
     const graphViewportRef = useRef(null);
     const graphInView = useInView(graphRef, { once: true, margin: '-40px 0px' });
@@ -97,45 +94,10 @@ const GitHubSection = () => {
                 position={hoveredBlock ? { x: hoveredBlock.x, y: hoveredBlock.y } : null}
             />
 
-            <motion.section
-                aria-labelledby="github-activity-title"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={entranceReady ? { opacity: 1, y: 0 } : undefined}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="mx-auto w-full max-w-225 font-sans"
-            >
-                <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-black/10 pb-5 dark:border-white/10">
-                    <div>
-                        <p className="mb-2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-muted-foreground">
-                            <Github size={14} aria-hidden="true" />
-                            Open source
-                        </p>
-                        <h2 id="github-activity-title" className="font-instrument text-4xl italic tracking-tight text-foreground sm:text-5xl">
-                            GitHub <span className="font-inter text-3xl not-italic font-light text-muted-foreground sm:text-4xl">Activity</span>
-                        </h2>
-                    </div>
-
-                    <a
-                        href={`https://github.com/${username}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group/link inline-flex items-center gap-1 pb-1 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
-                    >
-                        <span>@{username}</span>
-                        <ArrowUpRight size={16} className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                    </a>
-                </header>
-
-                <div
-                    ref={graphRef}
-                    className="rounded-2xl border border-black/10 bg-white/70 p-4 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.35)] sm:rounded-3xl sm:p-6 dark:border-white/10 dark:bg-zinc-950/65"
-                >
+            <GitHubActivityFrame graphRef={graphRef} loading={loading}>
+                <div>
                     {loading ? (
-                        <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-muted-foreground">
-                            <Loader2 className="animate-spin text-emerald-500" size={24} aria-hidden="true" />
-                            <span className="text-xs">Loading contribution history</span>
-                        </div>
+                        <GitHubActivitySkeleton />
                     ) : error ? (
                         <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
                             <p role="status" className="text-sm text-muted-foreground">
@@ -179,7 +141,7 @@ const GitHubSection = () => {
                                     className="w-full min-w-0"
                                 >
                                     <ContributionGraphCalendar
-                                        title={`${username} contribution history`}
+                                        title={`${githubUsername} contribution history`}
                                         className="w-full"
                                     >
                                         {({ activity, dayIndex, weekIndex }) => {
@@ -228,7 +190,7 @@ const GitHubSection = () => {
                         </>
                     )}
                 </div>
-            </motion.section>
+            </GitHubActivityFrame>
         </>
     );
 };
