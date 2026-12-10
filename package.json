@@ -13,6 +13,7 @@
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/postcss": "^4.1.18",
     "autoprefixer": "^10.4.23",
     "clsx": "^2.1.1",
@@ -28,7 +29,9 @@
     "react-syntax-highlighter": "^16.1.2",
     "sharp": "^0.35.2",
     "tailwind-merge": "^3.4.0",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "three": "^0.186.0",
+    "trazo-stickers": "^0.8.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

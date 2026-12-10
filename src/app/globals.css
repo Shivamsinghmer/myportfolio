@@ -266,6 +266,34 @@ html {
 }
 
 /* Portfolio frame */
+@media (scripting: none) {
+    :is(#work, #experience, #education) section div:has(> h2),
+    [data-content-entrance],
+    .project-card,
+    [data-timeline-row],
+    .site-footer-content,
+    .site-contact-panel {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .project-card p[class*="line-clamp-2"] {
+        display: block;
+        overflow: visible;
+        -webkit-line-clamp: unset;
+    }
+
+    [data-timeline-row] [data-timeline-panel] {
+        visibility: visible;
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    .tech-logo-row { overflow: visible; mask-image: none; }
+    .tech-logo-track { width: 100%; animation: none; }
+    .tech-logo-track > ul { flex: auto; flex-wrap: wrap; padding-inline-end: 0; }
+}
+
 .site-frame {
     --frame-width: 1060px;
     --section-block-padding: clamp(32px, 4.5vw, 54px);
@@ -1755,54 +1783,8 @@ body, :root.dark body { background: var(--background); }
   .section-rail-viewport { @apply hidden; }
 }
 
-.section-rail-guide {
-  @apply absolute;
-  inset-block: 4px;
-  left: 0;
-  border-left: 1px dashed var(--border);
-  @apply pointer-events-none;
-}
-
-.section-rail-item {
-  @apply flex items-center;
-  width: 56px;
-  height: 16px;
-  color: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
-  @apply cursor-pointer;
-  transition: color 150ms ease-out;
-}
-
-.section-rail-item[aria-current] { color: var(--foreground); }
-
-.section-rail-item:hover,
-.section-rail-item:focus-visible {
-  color: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
-}
-
-.section-rail-item:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: -1px;
-}
-
-.section-rail-dash {
-  @apply w-full;
-  height: 2px;
-  border-radius: 0 999px 999px 0;
-  background: currentColor;
-  transform: scaleX(var(--dash-scale));
-  transform-origin: left center;
-  transition: transform 320ms cubic-bezier(.45, 0, .1, 1);
-  @apply pointer-events-none;
-}
-
-.section-rail-item:not([aria-current]):is(:hover, :focus-visible) .section-rail-dash {
-  transform: scaleX(min(1, calc(var(--dash-scale) * 1.18)));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .section-rail-item,
-  .section-rail-dash { transition: none; }
-}
+.section-rail-rail .scrub[data-orientation="vertical"] .scrub__tick { height: 16px; }
+.section-rail-rail .scrub[data-orientation="vertical"] .scrub__line { top: 7px; }
 
 /* Profile banner */
 .profile-banner-banner {
@@ -1819,21 +1801,33 @@ body, :root.dark body { background: var(--background); }
   @apply object-contain pointer-events-none;
 }
 
-.profile-banner-wave-stage {
+.profile-banner-art {
   @apply relative w-full;
-  height: 136px;
-  @apply overflow-hidden isolate;
+}
+.temple-print {
+  mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
 }
 
-.profile-banner-wave-canvas {
-  @apply block w-full h-full;
-  image-rendering: pixelated;
+.sky-stickers > span {
+  position: absolute;
+  inset: 0;
+}
+.sky-stickers > [data-visible="false"] {
+  opacity: 0;
+  transform: rotate(-32deg) scale(.42, .7);
+  filter: blur(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-stickers > span {
+    transition: transform 360ms cubic-bezier(.2, .85, .25, 1.18), opacity 200ms ease, filter 280ms ease;
+  }
+  .sky-drop-tail { transition: cx 120ms cubic-bezier(.2,.65,.25,1); }
 }
 
 .profile-banner-profile-row {
   @apply relative;
   z-index: 10;
-  @apply flex items-end;
+  @apply flex flex-wrap items-end;
   gap: clamp(8px, 2vw, 14px);
   margin: -28px 24px 16px;
 }
@@ -1843,6 +1837,15 @@ body, :root.dark body { background: var(--background); }
 }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .profile-banner-art {
+    opacity: 0;
+    transition: opacity 620ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .profile-banner-art[data-entrance-ready="true"] {
+    opacity: 1;
+  }
+
   #hero[data-entrance-ready="false"] :is(.profile-banner-banner-logo, .profile-banner-profile-row) {
     @apply invisible;
   }
@@ -1921,10 +1924,6 @@ body, :root.dark body { background: var(--background); }
 }
 
 @media (min-width: 640px) {
-  .profile-banner-wave-stage {
-    height: 164px;
-  }
-
   .profile-banner-profile-row {
     margin-top: -36px;
   }
@@ -2683,4 +2682,168 @@ body, :root.dark body { background: var(--background); }
   &:active {
     transform: scale(0.97);
   }
+}
+  :root, [data-theme="dark"] {
+    --fabric-page: #111111;
+    --fabric-surface: #191919;
+    --fabric-panel: #202020;
+    --fabric-raised: #2a2a2a;
+    --fabric-raised-hi: #343434;
+    --fabric-preview: #252525;
+    --fabric-text: #e0e0e0;
+    --fabric-text-mid: rgb(224 224 224 / 0.6);
+    --fabric-text-dim: rgb(224 224 224 / 0.38);
+    --fabric-text-faint: rgb(224 224 224 / 0.2);
+    --fabric-icon: rgb(224 224 224 / 0.55);
+    --fabric-danger: #ff7a7a;
+    --fabric-success: #74d39b;
+    --fabric-text-rgb: 224 224 224;
+    --fabric-danger-rgb: 255 122 122;
+    --fabric-success-rgb: 116 211 155;
+    --fabric-on-danger: #2b0f0f;
+    --fabric-line: #4a4a4a;
+    --fabric-line-hi: #5a5a5a;
+    --fabric-raised-press: #3c3c3c;
+    --fabric-neutral: #8c8c8c;
+    --fabric-muted: #6e6e6e;
+    --fabric-edge: inset 0 0 1.5px rgb(255 255 255 / 0.08);
+    --fabric-hairline: rgb(255 255 255 / 0.06);
+    --fabric-primary-hover: #ffffff;
+    --fabric-knob: rgb(224 224 224 / 0.6);
+    --fabric-knob-shadow: none;
+    --fabric-check-edge: inset 0 0 0 1.5px #343434;
+    --fabric-check-round: transparent;
+    --fabric-check-round-edge: inset 0 0 0 1.5px #4a4a4a;
+    --fabric-check-hover: inset 0 0 0 1.5px #4a4a4a;
+    --fabric-check-round-hover: inset 0 0 0 1.5px #5a5a5a;
+    --fabric-card: var(--fabric-panel);
+    --fabric-scrim: rgb(0 0 0 / 0.5);
+    --fabric-selected: var(--fabric-raised);
+    --fabric-on-selected: var(--fabric-text);
+    --fabric-slide-edge: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    --fabric-zone-focus: inset 0 0 0 1.5px rgb(224 224 224 / 0.22);
+    --fabric-tint: rgb(255 255 255 / 0.06);
+    --fabric-cloth: 69 68 67;
+    --fabric-shimmer: rgb(255 255 255 / 0.14);
+    --fabric-weave: 0.72;
+    --fabric-fold-shade: 0.62;
+    --fabric-icon-bg: 30;
+    --fabric-ring: 0 0 0 1.5px rgb(255 255 255 / 0.45);
+    --fabric-focus: 1.5px solid rgb(255 255 255 / 0.45);
+    --fabric-focus-color: rgb(255 255 255 / 0.45);
+    --fabric-shadow: none;
+    --fabric-panel-edge: none;
+    --fabric-radius: 15px;
+    --fabric-cell-radius: 10px;
+    --fabric-radius-sm: 8px;
+    --fabric-roundness: 0.4;
+    --fabric-tuck: 15px;
+    --fabric-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --fabric-ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --fabric-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+    --fabric-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+    --fabric-ease-in-out-quick: cubic-bezier(0.45, 0, 0.3, 1);
+    --fabric-ease-settle: cubic-bezier(0.3, 1.4, 0.5, 1);
+    --fabric-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --fabric-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+    --fabric-ease-chevron: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+  [data-theme="dark"] {
+    color-scheme: dark;
+}
+  [data-theme="light"] {
+    color-scheme: light;
+    --fabric-page: #ffffff;
+    --fabric-surface: #ffffff;
+    --fabric-panel: #fbfbfb;
+    --fabric-raised: #f0f0f0;
+    --fabric-raised-hi: #e8e8e8;
+    --fabric-preview: #f4f4f4;
+    --fabric-text: #1e1e1e;
+    --fabric-text-mid: rgb(30 30 30 / 0.55);
+    --fabric-text-dim: rgb(30 30 30 / 0.4);
+    --fabric-text-faint: rgb(30 30 30 / 0.2);
+    --fabric-icon: rgb(30 30 30 / 0.55);
+    --fabric-danger: #e7000b;
+    --fabric-success: #16a34a;
+    --fabric-text-rgb: 30 30 30;
+    --fabric-danger-rgb: 231 0 11;
+    --fabric-success-rgb: 22 163 74;
+    --fabric-on-danger: #ffffff;
+    --fabric-line: #ededed;
+    --fabric-line-hi: #a3a3a3;
+    --fabric-raised-press: #dcdcdc;
+    --fabric-neutral: #a3a3a3;
+    --fabric-muted: #d4d4d4;
+    --fabric-edge: inset 0 0 0 1px #ededed;
+    --fabric-hairline: #ededed;
+    --fabric-primary-hover: #2e2e2e;
+    --fabric-knob: #ffffff;
+    --fabric-knob-shadow: none;
+    --fabric-check-edge: inset 0 0 0 1px #ededed;
+    --fabric-check-round: #ffffff;
+    --fabric-check-round-edge: inset 0 0 0 1px #ededed;
+    --fabric-check-hover: inset 0 0 0 1px #a3a3a3;
+    --fabric-check-round-hover: inset 0 0 0 1px #a3a3a3;
+    --fabric-card: #ffffff;
+    --fabric-scrim: rgb(255 255 255 / 0.75);
+    --fabric-selected: #1e1e1e;
+    --fabric-on-selected: #ffffff;
+    --fabric-slide-edge: 0 0 0 0 transparent;
+    --fabric-zone-focus: inset 0 0 0 1px #a3a3a3;
+    --fabric-tint: rgb(0 0 0 / 0.04);
+    --fabric-cloth: 200 200 200;
+    --fabric-shimmer: rgb(0 0 0 / 0.09);
+    --fabric-weave: 0.48;
+    --fabric-fold-shade: 0.2;
+    --fabric-icon-bg: 255;
+    --fabric-ring: inset 0 0 0 1px #a3a3a3;
+    --fabric-focus: 1.5px solid #a3a3a3;
+    --fabric-focus-color: rgb(163 163 163 / 0.8);
+    --fabric-shadow: none;
+    --fabric-panel-edge: inset 0 0 0 1px #ededed;
+}
+  .fui {
+    font-size: 14px;
+    line-height: normal;
+    color: var(--fabric-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+  .fui *, .fui *::before, .fui *::after {
+    box-sizing: border-box;
+}
+  :where(.fui) .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    display: block;
+    color: var(--fabric-icon);
+}
+  :where(.fui) .icon :is(path, circle, rect, line, polyline, ellipse) {
+    stroke: rgb(from currentColor calc(r * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(g * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(b * alpha + var(--fabric-icon-bg) * (1 - alpha)) / 1);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+  :where(.fui) .icon [fill="currentColor"] {
+    fill: rgb(from currentColor calc(r * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(g * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(b * alpha + var(--fabric-icon-bg) * (1 - alpha)) / 1);
+}
+  :where(.fui) .icon--sm {
+    width: 16px;
+    height: 16px;
+}
+  :where(.fui) .cloth {
+    position: absolute;
+    left: 0;
+    z-index: 2;
+    display: none;
+    pointer-events: none;
+    clip-path: inset(0 -100px -140px -100px);
+}
+  :where(.fui) .cloth canvas {
+    position: absolute;
+    pointer-events: none;
 }

@@ -5,11 +5,12 @@ import Projects from '../features/projects/Projects';
 import Education from '../features/education/Education';
 import Experience from '../features/experience/Experience';
 import DeferredHomeSection from '../features/home/DeferredHomeSection';
+import TechStack from '../features/home/TechStack';
 import FeaturedComponents from '../features/components/FeaturedComponents';
 import VisitorsSection from '../features/visitors/VisitorsSection';
 import JsonLd from '../components/layout/JsonLd';
 import { socialLinks } from '@/data/social-links';
-import { homepageDescription, homepageTitle, pageMetadata, personId, siteName, siteOrigin } from '../lib/site-metadata';
+import { homepageDescription, homepageTitle, pageMetadata, personId, portfolioBio, siteName, siteOrigin } from '../lib/site-metadata';
 
 export const metadata = pageMetadata({
     path: '/',
@@ -45,7 +46,7 @@ const profileData = {
             name: siteName,
             url: `${siteOrigin}/`,
             jobTitle: 'Full Stack Developer',
-            description: 'Full stack developer based in Kanpur, India.',
+            description: portfolioBio,
             image: `${siteOrigin}/pfp1.webp`,
             sameAs: [socialLinks.github, socialLinks.linkedin, socialLinks.twitter, socialLinks.instagram],
         },
@@ -73,7 +74,7 @@ export default function Home() {
             <div className="frame-panel" id="experience"><Experience /></div>
             <div className="frame-panel" id="work"><Projects /></div>
             <div className="frame-panel" id="education"><Education /></div>
-            <DeferredHomeSection id="stack" />
+            <div className="frame-panel" id="stack" style={{ minHeight: '18rem' }}><TechStack /></div>
             <DeferredHomeSection id="activity" />
             <FeaturedComponents />
             <VisitorsSection />

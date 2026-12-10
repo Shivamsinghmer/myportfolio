@@ -1,10 +1,11 @@
 import { PeaceHandSticker } from '../components/shared/site-sticker';
+import { portfolioBio } from '@/lib/site-metadata';
 
 export const heroConfig = {
     greeting: 'Shivam Singh Mer',
     primaryRole: 'Full Stack Developer',
     rotatingRoles: ['Backend Engineer', 'Founding Engineer', 'Web3 developer'],
-    description: 'I like turning rough ideas into useful products and making the little details feel right.',
+    description: portfolioBio,
     waveEmoji: PeaceHandSticker,
 };
 

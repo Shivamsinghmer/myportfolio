@@ -1,0 +1,81 @@
+.scrub:where(.fui-scrubber, .fui-scrubber *) { position: relative; }
+.scrub__rail:where(.fui-scrubber, .fui-scrubber *) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  touch-action: none;   /* a finger scrubs the rail rather than scrolling the page */
+}
+.scrub__rail > li:where(.fui-scrubber, .fui-scrubber *) { display: block; }
+
+/* each tick: a full-width strip of the rail (easy to hit), with its thread in it */
+.scrub__tick:where(.fui-scrubber, .fui-scrubber *) {
+  all: unset;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scrub__line:where(.fui-scrubber, .fui-scrubber *) {
+  --len: 12px;
+  --pull: 0px;
+  --lit: 0;
+  position: absolute;
+  border-radius: 1px;
+  background: rgb(var(--fabric-text-rgb) / calc(0.26 + var(--lit)));
+  pointer-events: none;
+}
+.scrub__tick[data-weight="2"] .scrub__line:where(.fui-scrubber, .fui-scrubber *) { --len: 22px; }
+/* the current item: a longer, lighter thread; the one the card is about: white (one at a time) */
+.scrub__tick[aria-current="true"] .scrub__line:where(.fui-scrubber, .fui-scrubber *) { --len: 30px; background: rgb(var(--fabric-text-rgb) / calc(0.5 + var(--lit))); }
+.scrub__tick[data-hot] .scrub__line:where(.fui-scrubber, .fui-scrubber *) { background: var(--fabric-text); }
+.scrub__tick:focus-visible .scrub__line:where(.fui-scrubber, .fui-scrubber *) { background: var(--fabric-text); }
+
+/* down the side: threads run right from the rail's left edge */
+.scrub[data-orientation="vertical"] .scrub__rail:where(.fui-scrubber, .fui-scrubber *) { flex-direction: column; width: 64px; }
+.scrub[data-orientation="vertical"] .scrub__tick:where(.fui-scrubber, .fui-scrubber *) { width: 100%; height: 10px; }
+/* (on whole pixels: a hairline on a half pixel blurs, and the gaps look uneven) */
+.scrub[data-orientation="vertical"] .scrub__line:where(.fui-scrubber, .fui-scrubber *) { left: 0; top: 4px; height: 1.5px; width: calc(var(--len) + var(--pull)); }
+
+/* along the bottom: threads rise from the rail's bottom edge */
+.scrub[data-orientation="horizontal"] .scrub__rail:where(.fui-scrubber, .fui-scrubber *) { flex-direction: row; height: 64px; align-items: stretch; }
+.scrub[data-orientation="horizontal"] .scrub__rail > li:where(.fui-scrubber, .fui-scrubber *) { height: 100%; }
+.scrub[data-orientation="horizontal"] .scrub__tick:where(.fui-scrubber, .fui-scrubber *) { width: 12px; height: 100%; }
+.scrub[data-orientation="horizontal"] .scrub__line:where(.fui-scrubber, .fui-scrubber *) { bottom: 0; left: 5px; width: 1.5px; height: calc(var(--len) + var(--pull)); }
+
+/* the card: shown beside the hovered tick; drops in as cloth (the stage is the shared .cloth) */
+/* as wide as what it says (up to 300px): no empty space after a short title */
+.scrub-card:where(.fui-scrubber, .fui-scrubber *) { position: absolute; left: 0; top: 0; z-index: 5; width: max-content; min-width: 140px; max-width: 300px; pointer-events: none; }
+.scrub-card > .cloth:where(.fui-scrubber, .fui-scrubber *) { top: 0; clip-path: none; }
+/* once it's in, it glides from tick to tick (not while it's still cloth: the cloth measures where it is) */
+.scrub-card[data-visible]:not([data-cloth]):where(.fui-scrubber, .fui-scrubber *) { transition: left 140ms var(--fabric-ease-out, ease-out), top 140ms var(--fabric-ease-out, ease-out); }
+@media (prefers-reduced-motion: reduce) { .scrub-card:where(.fui-scrubber, .fui-scrubber *) { transition: none !important; } }
+.scrub-card__body:where(.fui-scrubber, .fui-scrubber *) {
+  padding: 11px 14px 12px;
+  border-radius: 14px;
+  background: var(--fabric-card);
+  box-shadow: var(--fabric-edge);
+  visibility: hidden;
+}
+.scrub-card[data-visible] .scrub-card__body:where(.fui-scrubber, .fui-scrubber *) { visibility: visible; }
+.scrub-card[data-cloth] .scrub-card__body:where(.fui-scrubber, .fui-scrubber *) { opacity: 0; }
+.scrub-card__title:where(.fui-scrubber, .fui-scrubber *) {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--fabric-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.scrub-card__detail:where(.fui-scrubber, .fui-scrubber *) {
+  display: -webkit-box;
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--fabric-text-dim);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

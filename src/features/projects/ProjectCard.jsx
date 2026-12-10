@@ -18,7 +18,7 @@ const ProjectCard = ({ project, index = 0 }) => {
     });
 
     return (
-        <motion.div
+        <motion.article
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={entranceReady ? { opacity: 1, scale: 1 } : undefined}
             viewport={{ once: true, margin: "-50px" }}
@@ -89,7 +89,7 @@ const ProjectCard = ({ project, index = 0 }) => {
                     </div>
                 </div>
             </div>
-        </motion.div>
+        </motion.article>
     );
 };
 

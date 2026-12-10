@@ -60,7 +60,7 @@ export default function TimelineAccordion({ entries, entranceReady = true, onTog
                                 <ChevronDown size={17} className="text-muted-foreground transition-transform duration-[240ms] ease-[cubic-bezier(.45,0,.1,1)] group-data-[open=true]/row:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
                             </button>
                         </h3>
-                        <div id={panelId} aria-hidden={!open} className="invisible grid min-w-0 grid-rows-[0fr] opacity-0 [transition:grid-template-rows_300ms_cubic-bezier(.45,0,.1,1),opacity_170ms_ease-out,visibility_0s_linear_300ms] group-data-[open=true]/row:visible group-data-[open=true]/row:grid-rows-[1fr] group-data-[open=true]/row:opacity-100 group-data-[open=true]/row:[transition-delay:0s,45ms,0s] motion-reduce:transition-none">
+                        <div id={panelId} data-timeline-panel className="invisible grid min-w-0 grid-rows-[0fr] opacity-0 [transition:grid-template-rows_300ms_cubic-bezier(.45,0,.1,1),opacity_170ms_ease-out,visibility_0s_linear_300ms] group-data-[open=true]/row:visible group-data-[open=true]/row:grid-rows-[1fr] group-data-[open=true]/row:opacity-100 group-data-[open=true]/row:[transition-delay:0s,45ms,0s] motion-reduce:transition-none">
                             <div className="min-h-0 min-w-0 overflow-hidden">
                                 <div className="grid gap-3 px-3 pb-4 sm:px-4">
                                     <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">

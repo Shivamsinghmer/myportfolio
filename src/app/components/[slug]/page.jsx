@@ -33,8 +33,8 @@ export async function generateMetadata({ params }) {
         title: entry.title,
         socialTitle: `${entry.title} | ${siteName}`,
         description: entry.description,
-        image: '/social/portfolio.png',
-        imageAlt: `${siteName} portfolio`,
+        image: `/social/components/${entry.slug}.png`,
+        imageAlt: `${entry.title} component preview by ${siteName}`,
     });
 }
 

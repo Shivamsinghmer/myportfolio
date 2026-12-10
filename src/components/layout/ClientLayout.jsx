@@ -51,9 +51,6 @@ const ClientLayout = ({ children }) => {
 
     return (
         <div className="site-frame group/site" data-site-entrance={entranceReady ? 'ready' : 'waiting'}>
-            <noscript>
-                <style>{'.site-frame[data-site-entrance], [data-timeline-row] { opacity: 1 !important; transform: none !important; }'}</style>
-            </noscript>
             <FrameGutters />
             <div className="site-navigation-dock motion-safe:group-data-[site-entrance=ready]/site:animate-[dock-enter_460ms_cubic-bezier(.22,1,.36,1)_140ms_backwards] motion-safe:[@media(scripting:enabled)]:group-data-[site-entrance=waiting]/site:invisible">
                 <Navbar />
@@ -74,13 +71,14 @@ const ClientLayout = ({ children }) => {
             </div>
 
             <motion.div
+                className="site-footer-content"
                 initial="hidden"
                 animate={entranceReady ? 'visible' : 'hidden'}
                 variants={containerVariants}
             >
 
                 <motion.div
-                    className="frame-panel"
+                    className="frame-panel site-contact-panel"
                     initial="hidden"
                     whileInView={entranceReady ? 'visible' : undefined}
                     viewport={{ once: true, margin: "-100px" }}

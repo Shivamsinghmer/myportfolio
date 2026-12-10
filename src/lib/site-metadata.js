@@ -1,4 +1,5 @@
 export const siteOrigin = 'https://www.shivammer.me';
+export const portfolioBio = 'I like turning rough ideas into useful products and making the little details feel right.';
 export const siteName = 'Shivam Singh Mer';
 export const homepageTitle = `${siteName} — Full Stack Developer`;
 export const homepageDescription = 'I’m Shivam Singh Mer, a full stack developer based in Kanpur, India. Explore the web apps I’ve built, my engineering experience, and how to get in touch.';

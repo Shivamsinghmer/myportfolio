@@ -5,10 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { GitHubActivityFallback } from '../github/GitHubActivityFrame';
 
 const sections = {
-    stack: {
-        Component: dynamic(() => import('./TechStack'), { ssr: false }),
-        minHeight: '18rem',
-    },
     activity: {
         Component: dynamic(() => import('../github/GitHubSection'), { ssr: false, loading: GitHubActivityFallback }),
         Fallback: GitHubActivityFallback,
