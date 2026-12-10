@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
+import ZeniFollower from './ZeniFollower';
 import Navbar from './Navbar/Navbar';
 import Contact from '../../features/contact/Contact';
 import Footer from './Footer/Footer';
@@ -52,6 +53,7 @@ const ClientLayout = ({ children }) => {
     return (
         <div className="site-frame group/site" data-site-entrance={entranceReady ? 'ready' : 'waiting'}>
             <FrameGutters />
+            {entranceReady && <ZeniFollower />}
             <div className="site-navigation-dock motion-safe:group-data-[site-entrance=ready]/site:animate-[dock-enter_460ms_cubic-bezier(.22,1,.36,1)_140ms_backwards] motion-safe:[@media(scripting:enabled)]:group-data-[site-entrance=waiting]/site:invisible">
                 <Navbar />
             </div>

@@ -2095,7 +2095,7 @@ function Q({ font: e, clouds: o, onReady: s, time: c, festive: h }) {
                 bool mote = family == 11.;
                 mask *= show;
 
-                vec3 base = tone(soft(vUv, mix(bare ? 1.6 : 2.4, 5.4, blur)));
+                vec3 base = tone(soft(vUv, mix(bare ? 0.7 : 1.0, 2.6, blur)));
                 if (mote) ink = texelFetch(tScene, ivec2(center * SCENE_SCALE), 0).rgb;
 
                 // The land is bright type on near-black; the sky stays picture. Reading that from the
@@ -2108,7 +2108,7 @@ function Q({ font: e, clouds: o, onReady: s, time: c, festive: h }) {
                     mix(openAt((qi + vec2(.5, 1.5)) * uCell), openAt((qi + vec2(1.5, 1.5)) * uCell), qf.x),
                     qf.y
                 );
-                float under = mix(.13, 1., open);
+                float under = mix(.39, 1., open);
                 under = mix(under, mix(.66, 1., open), smoothstep(.0, .55, blur));
 
                 // Type keeps its hue when it dims, so gold stays gold in the shade.
@@ -2127,7 +2127,7 @@ function Q({ font: e, clouds: o, onReady: s, time: c, festive: h }) {
                 color *= 1. - .36 * pow(dot(v, v) * 1.7, 1.4);
 
                 float grain = fract(sin(dot(px + fract(uT) * 91., vec2(12.9898, 78.233))) * 43758.5453) - .5;
-                gl_FragColor = vec4(color + grain * .022, 1.);
+                gl_FragColor = vec4(color + grain * .011, 1.);
             }`,
         })),
         ((t = new n.Mesh(new n.PlaneGeometry(2, 2), e)).frustumCulled = !1),
@@ -2209,9 +2209,9 @@ function Q({ font: e, clouds: o, onReady: s, time: c, festive: h }) {
       let e = x.dpr,
         t = Math.max(1, Math.round(g.width * e)),
         o = Math.max(1, Math.round(g.height * e));
-      el.setSize(Math.ceil(0.5 * t), Math.ceil(0.5 * o));
+      el.setSize(Math.ceil(0.75 * t), Math.ceil(0.75 * o));
       let r = Math.max(4, Math.round(o / 256));
-      er.fit(t, o, new n.Vector2(Math.max(5, Math.round(0.64 * r)), r), ea);
+      er.fit(t, o, new n.Vector2(Math.max(3, Math.round(0.74 * r)), r), ea);
     }, [er, ea, g, el, x.dpr]),
     (0, l.useEffect)(() => {
       let e = !0;
