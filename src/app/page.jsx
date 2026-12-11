@@ -17,8 +17,8 @@ export const metadata = pageMetadata({
     title: { absolute: homepageTitle },
     socialTitle: homepageTitle,
     description: homepageDescription,
-    image: '/social/portfolio.png',
-    imageAlt: 'Shivam Singh Mer, Full Stack Developer based in Kanpur, India',
+    image: '/social/portfolio-temple-d0d977b2.png',
+    imageAlt: 'A temple at dusk above Shivam Singh Mer’s name and portrait. Full Stack Developer in Kanpur, India.',
 });
 
 const profileData = {
